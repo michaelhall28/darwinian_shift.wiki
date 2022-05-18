@@ -7,7 +7,7 @@ To run, you need as a minimum:
 - a file containing exon locations
 - a function or class to score the mutations
 
-The genome files and exon data can be downloaded from Ensembl, obtained from release 0.0.1 of this repository or using one of the helper functions (see [here](https://github.com/michaelhall28/darwinian_shift/wiki#reference-data)). 
+The genome files and exon data can be downloaded from Ensembl, obtained from release 0.0.1 of this repository or using one of the helper functions (see [Reference data](https://github.com/michaelhall28/darwinian_shift/wiki/Reference-data)). 
 
 ## Setup
 
