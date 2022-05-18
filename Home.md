@@ -67,3 +67,4 @@ download_reference_data_from_latest_ensembl('homo_sapiens')
 ```
 
 Individual reference fasta files and exon files can also be specified.  
+See [Reference data](https://github.com/michaelhall28/darwinian_shift/wiki/Reference-data) for more details.  
