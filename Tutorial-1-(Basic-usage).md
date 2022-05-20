@@ -102,3 +102,7 @@ notch3.get_results_dictionary()
 >  `'CDF_perm_glob_k3_num_larger_or_equal': 1,`  
 >  `'CDF_perm_glob_k3_pvalue': 0.00019998000199980003,`  
 >  `'CDF_perm_glob_k3_cdf_mean': 0.660720474107507}`
+
+Each statistical result will contain the observed mean and median score, along with the expected mean and median based on the null model of neutral evolution. The differences between the expected and observed values are also recorded as the mean and median shift. Multiple null models can be used that assume different constructions of the mutational spectra, so a suffix of the name of the mutational spectrum is added. Here the default mutational spectrum has the name 'glob_k3' - a trinucleotide (kmer of 3) spectrum calculated from all mutations in the dataset (a global spectrum).  
+
+The results specific to the statistical test have a prefix of the test name followed by the mutational spectrum name. Here CDF_perm is the test name. 
