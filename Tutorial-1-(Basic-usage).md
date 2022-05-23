@@ -79,7 +79,7 @@ Get the p-values from any statistical tests using this function
 ```
 notch3.get_pvalues()
 ```
-> `{'CDF_perm_glob_k3_pvalue': 0.00019998000199980003}`
+> `{'CDF_MC_glob_k3_pvalue': 0.00019998000199980003}`
 
 You can also get a dictionary containing more details of the statistics.  
 In this case, the conservation scores of the observed mutations are higher than the null (observed mean=4.6 vs null mean=2.6)
@@ -98,11 +98,11 @@ notch3.get_results_dictionary()
 >  `'median_shift_glob_k3': 3.7065000534057617,`  
 >  `'expected_mean_glob_k3': 2.6408225760543673,`  
 >  `'mean_shift_glob_k3': 1.9715277827444289,`  
->  `'CDF_perm_glob_k3_num_smaller_or_equal': 10001,`  
->  `'CDF_perm_glob_k3_num_larger_or_equal': 1,`  
->  `'CDF_perm_glob_k3_pvalue': 0.00019998000199980003,`  
->  `'CDF_perm_glob_k3_cdf_mean': 0.660720474107507}`
+>  `'CDF_MC_glob_k3_num_smaller_or_equal': 10001,`  
+>  `'CDF_MC_glob_k3_num_larger_or_equal': 1,`  
+>  `'CDF_MC_glob_k3_pvalue': 0.00019998000199980003,`  
+>  `'CDF_MC_glob_k3_cdf_mean': 0.660720474107507}`
 
 Each statistical result will contain the observed mean and median score, along with the expected mean and median based on the null model of neutral evolution. The differences between the expected and observed values are also recorded as the mean and median shift. Multiple null models can be used that assume different constructions of the mutational spectra, so a suffix of the name of the mutational spectrum is added. Here the default mutational spectrum has the name 'glob_k3' - a trinucleotide (kmer of 3) spectrum calculated from all mutations in the dataset (a global spectrum).  
 
-The results specific to the statistical test have a prefix of the test name followed by the mutational spectrum name. Here CDF_perm is the test name. 
+The results specific to the statistical test have a prefix of the test name followed by the mutational spectrum name. Here CDF_MC is the test name. 
