@@ -1,0 +1,123 @@
+There are a few different statistical tests available to use. You can also write your own if it follows the required input and output of the statistics classes.   
+
+Each test type may suit different data, different lookups, or different questions. There are no internal checks or warnings that the test used is valid, so make sure that your choice of test is appropriate for the data.  
+
+The tests can be roughly split into a few categories. 
+
+**Shift tests**
+
+These test whether the observed distribution of values is higher or lower than the distribution from the null model. The p-values is accompanied by a value indicating the size and direction of the shift compared to the null.  
+The choice of test will define what "higher" and "lower" mean. 
+
+- MonteCarloTest
+- CDFMonteCarloTest
+- CDFZTest
+
+**Categorical tests**
+
+- ChiSquareTest
+- BinomTest
+
+**Non-directional difference tests**
+
+This will test is the null and observed distributions are different, but won't say whether the observed distribution is higher or lower than the expected distribution. It may therefore be useful for identifying cases that differ from the null model, but may be less helpful than the shift tests for inferring positive or negative selection of mutation features. 
+
+- KSTest
+
+***
+
+The CDFMonteCarloTest is a test that is robust to outliers and appropriate for many forms of score distributions. It is therefore the default test.  
+
+This page contains a brief guide to each of the tests available, how to use them, and what cases they may be most appropriate for.   
+
+
+# MonteCarloTest
+
+This draws values from the null distribution of mutation scores (in proportion to their expected mutation rate according to the mutational spectrum). If there are N observed mutations in the data to be tested, it draws multiple sets of N mutations from the null and applies a summary statistic to each set. The distribution of summary statistics is then compared to the summary statistic of the observed data. The summary statistic is anything that can be calculated from an array of N floats.   
+
+Two typical examples of the summary statistic might be the mean and the median.   
+
+Generally, large outlier values may have a big influence on the results using the mean, and the median may not be sensitive if there are many repeated scores.  
+
+Here is a (quite artificial) example with outliers.  
+```python
+from darwinian_shift import DarwinianShift, FoldXLookup, MonteCarloTest
+import numpy as np
+
+# Define the lookup. Here it is FoldX ∆∆G scores. 
+f = FoldXLookup(foldx_results_directory="tests/lookup_tests/foldx_data/",
+                sifts_directory="tests/test_data/", 
+                download_sifts=False)
+
+# Load the data
+d = DarwinianShift(
+    data="tests/test_data/test_mutation_data.tsv",  
+    source_genome='GRCh37', 
+    lookup=f
+)
+
+# Analyse a small part of NOTCH3. 
+# It is deliberately set up so that some outlier values (which are not mutated) have a strong influence
+n = d.run_gene('NOTCH3', pdb_id='4zlp', pdb_chain='A', lookup=f, start=1400, end=1430,
+               excluded_residues=[1416],
+               statistics=[MonteCarloTest(stat_function=np.mean, name='MC_Mean'), 
+                           MonteCarloTest(stat_function=np.median, name='MC_Median')])
+
+# Show the values of the mutations (observed and otherwise in the region)
+n.plot_scatter(unmutated_marker_size=40, base_marker_size=50)
+hide_top_and_right_axes()
+```
+![image](https://user-images.githubusercontent.com/22741246/169858659-7230c2c6-f1d0-4c90-a15d-3aaf854703d3.png)  
+
+There are four mutations with very high estimated ∆∆G values.    
+
+```python 
+# Get the p-values from the two tests
+n.get_pvalues()
+```
+```
+> {'MC_Mean_glob_k3_pvalue': 0.15478452154784522,
+>  'MC_Median_glob_k3_pvalue': 0.015398460153984602}
+```
+The result using the mean is not significant. The four very high values have a large influence on the distribution of null values. Any random draw from the null which contains one or more of those values will have a high mean value. The median is less influenced by those outliers, and detects that the ∆∆G values of the observed mutations are higher than expected under neutrality, even though they do not contain one of the outlier values.  
+
+This can be seen by looking at the observed mean/median compared to the distribution of means/medians expected under the null model. 
+The null distribution is in blue and the observed value is the black vertical line. These plots can be seen by setting `plot=True` in `d.run_gene` (which will also produce a few other plots) or 
+![image](https://user-images.githubusercontent.com/22741246/169859481-840ed254-e808-4439-9b30-0667d0633f79.png)
+![image](https://user-images.githubusercontent.com/22741246/169859506-3c753eb7-c809-4d16-a5ac-afc86dc1855c.png)
+
+The heavy right tail on the null distribution of means is due to the outlier values. Capping those at 20 reduces that tail and means a similar p-value to the median result is obtained. 
+```python
+# Go through a series of steps to score the mutations, change the outlier values, and then run the tests
+# These steps (apart from the changing of the outlier values) are done as part of d.run_gene
+
+# Make the section
+n = d.make_section(gene='NOTCH3', pdb_id='4zlp', pdb_chain='A', lookup=f, start=1400, end=1430,
+               excluded_residues=[1416],
+               statistics=[MonteCarloTest(stat_function=np.mean, name='MC_Mean'), 
+                           MonteCarloTest(stat_function=np.median, name='MC_Median')])
+# Apply the scores to the mutations
+n.apply_scores()
+
+# Alter the outlier scores
+# Here we don't have to change the observed mutations because none of the outliers occur
+n.null_scores[n.null_scores >  20] = 20
+
+# Now we can run the tests
+n._run_statistical_tests(plot=True)  # Show the plots
+```
+![image](https://user-images.githubusercontent.com/22741246/169868448-c1893c6f-292c-4235-ae0a-3f449479fc0b.png)
+![image](https://user-images.githubusercontent.com/22741246/169868460-cbb0a6f7-f18f-43eb-98f5-6ff40e5ef011.png)
+
+
+```python
+n.get_pvalues()
+```
+```
+> {'MC_Mean_glob_k3_pvalue': 0.027597240275972403,
+> 'MC_Median_glob_k3_pvalue': 0.015598440155984402}
+```
+Now both the mean and median give significant results.  
+
+ 
+
