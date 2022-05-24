@@ -77,10 +77,10 @@ There are four mutations with very high estimated ∆∆G values.
 # Get the p-values from the two tests
 n.get_pvalues()
 ```
-```
+>```
 > {'MC_Mean_glob_k3_pvalue': 0.15478452154784522,
 >  'MC_Median_glob_k3_pvalue': 0.015398460153984602}
-```
+>```
 The result using the mean is not significant. The four very high values have a large influence on the distribution of null values. Any random draw from the null which contains one or more of those values will have a high mean value. The median is less influenced by those outliers, and detects that the ∆∆G values of the observed mutations are higher than expected under neutrality, even though they do not contain one of the outlier values.  
 
 This can be seen by looking at the observed mean/median compared to the distribution of means/medians expected under the null model. 
@@ -115,10 +115,10 @@ n._run_statistical_tests(plot=True)
 ```python
 n.get_pvalues()
 ```
-```
+>```
 > {'MC_Mean_glob_k3_pvalue': 0.027597240275972403,
 > 'MC_Median_glob_k3_pvalue': 0.015598440155984402}
-```
+>```
 Now both the mean and median give significant results.  
 
 ***
@@ -157,10 +157,10 @@ This is reflected in the p-values:
 ```python
 n.get_pvalues()
 ```
-```
+>```
 > {'MC_Mean_glob_k3_pvalue': 0.00019998000199980003,
 >  'MC_Median_glob_k3_pvalue': 1}
-```
+>```
  
 The choice of mean or median should depend on the data and the scoring metric. If there are many repeated values, median may not detect real changes in the distribution. If there are large outlier scores that are unreliable or should not have a large influence, then using the mean  may lead to false positive or false negative results, depending on whether the outlier scores are seen in the observed data.   
 
@@ -202,11 +202,11 @@ The null distribution from the CDF test does not have the heavy right tail of th
 ```python
 n.get_pvalues()
 ```
-```
-{'MC_Mean_glob_k3_pvalue': 0.1571842815718428,
- 'MC_Median_glob_k3_pvalue': 0.012798720127987202,
- 'CDF_MC_glob_k3_pvalue': 0.008599140085991401}
-``` 
+> ```
+> {'MC_Mean_glob_k3_pvalue': 0.1571842815718428,
+> 'MC_Median_glob_k3_pvalue': 0.012798720127987202,
+> 'CDF_MC_glob_k3_pvalue': 0.008599140085991401}
+>``` 
 The CDF test returns a significant p-value in this case.   
 
 We can also repeat the second example from above, the boolean scores of whether a mutation is in the ligand-binding region (EGF10-11) of NOTCH3 or not. 
@@ -228,11 +228,11 @@ n = d.run_gene(
 ```python
 n.get_pvalues()
 ```
-```
+> ```
 > {'MC_Mean_glob_k3_pvalue': 0.00019998000199980003,
 >  'MC_Median_glob_k3_pvalue': 1,
 >  'CDF_MC_glob_k3_pvalue': 0.00019998000199980003}
-```
+> ```
 
 The CDF test is able to produce significant p-values for both of these examples, where before the Monte Carlo tests using either mean or the median had difficulties. It is a good all-round test and is therefore the default option.  
 
@@ -290,9 +290,9 @@ n = d.run_gene(
 
 n.get_pvalues()
 ```
-```
+> ```
 > {'chi_square_glob_k3_pvalue': 6.542051420220132e-18}
-```
+> ```
 
 There is a convenient (but ugly) plot for showing the expected (orange) and observed (blue) counts in each bin. 
 ```python
@@ -333,9 +333,9 @@ n = d.run_gene(
 
 n.get_pvalues()
 ```
-```
-{'binom_glob_k3_pvalue': 5.08250387085712e-10}
-```
+> ```
+> {'binom_glob_k3_pvalue': 5.08250387085712e-10}
+> ```
 
 There is function for plotting the binomial results. The counts are the number of mutations above the threshold (i.e. with a score of 1 here, which are the mutations in EGF10-11). The error bars are 95% confidence intervals calculated using Monte Carlo for the null and bootstrap for the observed counts. 
 
@@ -349,7 +349,7 @@ The binomial test also produces some additional information with the test:
 ```
 n.get_results_dictionary()
 ``` 
-```
+> ```
 > {'gene': 'NOTCH3',
 >  'transcript_id': 'ENST00000263388',
 >  'chrom': '19',
@@ -371,7 +371,7 @@ n.get_results_dictionary()
 >  'binom_glob_k3_expected_CI_low': 5.0,
 >  'binom_glob_k3_observed_CI_low': 26.0,
 >  'binom_glob_k3_observed_CI_high': 47.0}
-```
+> ```
 Here, the null model predicts 3.7% of the mutations (10.9 of them) would appear in EGF10-11 by chance, whereas 12% (36) of the observed mutations do.  
 
 If there are scores with two values that are not just 0 and 1, or there is a more continuous set of scores that you want to split into two categories, you can change the splitting threshold with `BinomTest(threshold=your_threshold)`.
@@ -392,7 +392,7 @@ n = d.run_gene(
 )
 n.get_pvalues()
 ```
-```
-{'ks_glob_k3_pvalue': 0.0004760061816673066}
-```
+> ```
+> {'ks_glob_k3_pvalue': 0.0004760061816673066}
+> ```
 
