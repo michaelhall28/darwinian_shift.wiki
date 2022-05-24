@@ -140,7 +140,7 @@ egf_lookup = SequenceDistanceLookup(
 
 n = d.run_gene(
     gene='NOTCH3', lookup=egf_lookup,  # Set the new lookup
-    target_selection=np.arange(390, 467),  # Define the target as all residues in EGF10-11
+    target_selection=np.arange(391, 468),  # Define the target as all residues in EGF10-11
     statistics=[MonteCarloTest(stat_function=np.mean, name='MC_Mean'), 
                 MonteCarloTest(stat_function=np.median, name='MC_Median')],
     plot=True   # I'm not showing all of the plots output here 
@@ -214,7 +214,7 @@ We can also repeat the second example from above, the boolean scores of whether 
 # Run the same as before, but add the CDFMonteCarloTest
 n = d.run_gene(
     gene='NOTCH3', lookup=egf_lookup,  # Set the new lookup
-    target_selection=np.arange(390, 467),  # Define the target as all residues in EGF10-11
+    target_selection=np.arange(391, 468),  # Define the target as all residues in EGF10-11
     statistics=[MonteCarloTest(stat_function=np.mean, name='MC_Mean'), 
                 MonteCarloTest(stat_function=np.median, name='MC_Median'), 
                CDFMonteCarloTest()],
@@ -262,5 +262,135 @@ n = d.run_gene(
 
 It can be a very convenient and fast test, but you must be careful that it is appropriate for the data.  
 
+# Chi Squared Test
 
+For categorical data, you can use a chi-squared test. This splits the scores into bins and compares the expected and observed counts in each bin.  
+
+As a simple example, let's look at the mutation counts in different regions of _NOTCH3_, splitting into the regions before EGF10, EGF10, EGF11 and after EGF11.   
+
+```python
+from darwinian_shift import ChiSquareTest
+
+# First define a lookup that scores the mutations based on their residue number
+class ResidueLookup:
+    def __call__(self, seq_object):
+        return seq_object.null_mutations['residue']
+
+res_look = ResidueLookup()
+
+# Then set up a ChiSquareTest that splits NOTCH3 into regions
+chi = ChiSquareTest(
+    bins=[0, 391, 430, 468, 2322]  # Define the bin boundaries
+)
+
+n = d.run_gene(
+    gene='NOTCH3', lookup= res_look,  # Set the new lookup
+    statistics=chi,  # Use the ChiSquareTest
+)
+
+n.get_pvalues()
+```
+```
+> {'chi_square_glob_k3_pvalue': 6.542051420220132e-18}
+```
+
+There is a convenient (but ugly) plot for showing the expected (orange) and observed (blue) counts in each bin. 
+```python
+n.plot_chi_sq_counts(show_legend=False)
+hide_top_and_right_axes()
+```
+![image](https://user-images.githubusercontent.com/22741246/170014507-d068eb84-4a4b-4cf4-8a85-8162acbcbf3b.png)   
+
+The error bars are 95% confidence intervals calculated using Monte Carlo for the null and bootstrap for the observed counts.  
+
+If you want to use the ChiSquareTest but don't want to define the bins, it can do it for you. The bins will be formed that each have a minimum expected count (by default this is 5) and you can set a maximum number of bins (default is 10). They are made to split the expected distribution roughly evenly across the bins. I don't know what the use case is for this, but it is there if you want it. 
+
+```python
+n = d.run_gene(
+    gene='NOTCH3', lookup=res_look,
+    statistics=ChiSquareTest(max_bins=5)
+)
+n.plot_chi_sq_counts(show_legend=False)
+hide_top_and_right_axes()
+```
+![image](https://user-images.githubusercontent.com/22741246/170016734-25913ee5-be56-4c0c-b311-aad790ea2c91.png)
+
+# BinomTest
+
+For scores with only two values, you can use this binomial test.  
+
+Using again the example of scoring mutations 1 if they are in EGF10-11 and 0 otherwise:
+```python
+from darwinian_shift import BinomTest
+
+n = d.run_gene(
+    gene='NOTCH3', lookup=egf_lookup,  
+    target_selection=np.arange(391, 468),  # Define the target as all residues in EGF10-11
+    statistics=BinomTest(),
+)
+
+n.get_pvalues()
+```
+```
+{'binom_glob_k3_pvalue': 5.08250387085712e-10}
+```
+
+There is function for plotting the binomial results. The counts are the number of mutations above the threshold (i.e. with a score of 1 here, which are the mutations in EGF10-11). The error bars are 95% confidence intervals calculated using Monte Carlo for the null and bootstrap for the observed counts. 
+
+```
+n.plot_binomial(show_legend=False)
+hide_top_and_right_axes()
+```
+![image](https://user-images.githubusercontent.com/22741246/170018298-0111f3f9-2c9a-4e2a-b13a-3e0a00be5ed0.png)  
+
+The binomial test also produces some additional information with the test:
+```
+n.get_results_dictionary()
+``` 
+```
+> {'gene': 'NOTCH3',
+>  'transcript_id': 'ENST00000263388',
+>  'chrom': '19',
+>  'section_id': 'ENST00000263388',
+>  'num_mutations': 294,
+>  'observed_median': 0.0,
+>  'observed_mean': 0.12244897959183673,
+>  'expected_median_glob_k3': 0.0,
+>  'median_shift_glob_k3': 0.0,
+>  'expected_mean_glob_k3': 0.03707101655253242,
+>  'mean_shift_glob_k3': 0.08537796303930431,
+>  'binom_glob_k3_pvalue': 5.08250387085712e-10,
+>  'binom_glob_k3_expected_proportion': 0.03707101655253242,
+>  'binom_glob_k3_observed_proportion': 0.12244897959183673,
+>  'binom_glob_k3_expected_count': 10.898878866444532,
+>  'binom_glob_k3_observed_count': 36,
+>  'binom_glob_k3_threshold': 0.5,
+>  'binom_glob_k3_expected_CI_high': 18.0,
+>  'binom_glob_k3_expected_CI_low': 5.0,
+>  'binom_glob_k3_observed_CI_low': 26.0,
+>  'binom_glob_k3_observed_CI_high': 47.0}
+```
+Here, the null model predicts 3.7% of the mutations (10.9 of them) would appear in EGF10-11 by chance, whereas 12% (36) of the observed mutations do.  
+
+If there are scores with two values that are not just 0 and 1, or there is a more continuous set of scores that you want to split into two categories, you can change the splitting threshold with `BinomTest(threshold=your_threshold)`.
+
+# KSTest
+
+There is also a Kolmogorov-Smirnov test. This compares the cumulative distribution of the observed mutation scores to the expected distribution of scores from the null model. 
+
+It may not be appropriate for discrete distributions, and will not tell you whether the observed scores are higher or lower than the expected scores. But it may be useful for finding differences between the null model and observed data. 
+
+```python
+from darwinian_shift import KSTest
+# Using the FoldX example again. 
+n = d.run_gene(
+    'NOTCH3', pdb_id='4zlp', pdb_chain='A', lookup=f, start=1400, end=1430,
+    excluded_residues=[1416],
+    statistics=KSTest()  # Use the KS test
+)
+n.get_pvalues()
+```
+```
+{'ks_glob_k3_pvalue': 0.0004760061816673066}
+```
 
