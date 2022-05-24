@@ -178,7 +178,7 @@ AND = ANDLookup(lookups=[bw, cl],  # Use the two lookups defined earlier
 notch3_and = d.run_gene('NOTCH3', lookup=AND)
 notch3_and.get_results_dictionary()
 ```
-```
+>```
 > {'gene': 'NOTCH3',
 >  'transcript_id': 'ENST00000263388',
 >  'chrom': '19',
@@ -194,7 +194,7 @@ notch3_and.get_results_dictionary()
 >  'CDF_MC_glob_k3_num_larger_or_equal': 3282,
 >  'CDF_MC_glob_k3_pvalue': 0.6563343665633437,
 >  'CDF_MC_glob_k3_cdf_mean': 0.502030124356816}
-```
+>```
 
 ## OR Lookup
 You might instead be interested in mutations that are _either_ pathogenic/likely pathogenic _or_ have high conservation scores.  
@@ -208,7 +208,7 @@ OR = ORLookup(lookups=[bw, cl],  # Use the two lookups defined earlier
 notch3_or = d.run_gene('NOTCH3', lookup=OR) 
 notch3_or.get_results_dictionary()
 ```
-```
+>```
 > {'gene': 'NOTCH3',
 >  'transcript_id': 'ENST00000263388',
 >  'chrom': '19',
@@ -224,7 +224,7 @@ notch3_or.get_results_dictionary()
 >  'CDF_MC_glob_k3_num_larger_or_equal': 1,
 >  'CDF_MC_glob_k3_pvalue': 0.00019998000199980003,
 >  'CDF_MC_glob_k3_cdf_mean': 0.6158534144743005}
-```
+>```
 
 ## Mutation Exclusion
 
@@ -248,7 +248,7 @@ sasa_section.plot_boxplot()
 hide_top_and_right_axes()
 sasa_section.get_results_dictionary()
 ```
-```
+>```
 > {'gene': 'NOTCH3',
 >  'transcript_id': 'ENST00000263388',
 >  'chrom': '19',
@@ -264,7 +264,7 @@ sasa_section.get_results_dictionary()
 >  'CDF_MC_glob_k3_num_larger_or_equal': 10001,
 >  'CDF_MC_glob_k3_pvalue': 0.00019998000199980003,
 >  'CDF_MC_glob_k3_cdf_mean': 0.28644283763593964}
-```
+>```
 ![image](https://user-images.githubusercontent.com/22741246/169834035-d231d1c5-ba90-49a4-ba03-ae17d5d13193.png)
 
 The missense mutations are significantly enriched in the core of the protein (low SASA values). 
@@ -285,7 +285,7 @@ aa_section.plot_boxplot()
 hide_top_and_right_axes()
 aa_section.get_results_dictionary()
 ```
-```
+>```
 > {'gene': 'NOTCH3',
 >  'transcript_id': 'ENST00000263388',
 >  'chrom': '19',
@@ -301,7 +301,7 @@ aa_section.get_results_dictionary()
 >  'CDF_MC_glob_k3_num_larger_or_equal': 3467,
 >  'CDF_MC_glob_k3_pvalue': 0.6933306669333067,
 >  'CDF_MC_glob_k3_cdf_mean': 0.516282456471774}
-```
+>```
 ![image](https://user-images.githubusercontent.com/22741246/169835052-8495d683-8de7-4941-80f6-522eaa454dcb.png)
 
 There isn't a significant difference between the expected and observed distribution of hydrophobicity changes caused by mutations in that region. 
@@ -326,7 +326,7 @@ surface_hydro_section.plot_boxplot()
 hide_top_and_right_axes()
 surface_hydro_section.get_results_dictionary()
 ```
-```
+>```
 > {'gene': 'NOTCH3',
 >  'transcript_id': 'ENST00000263388',
 >  'chrom': '19',
@@ -342,7 +342,7 @@ surface_hydro_section.get_results_dictionary()
 >  'CDF_MC_glob_k3_num_larger_or_equal': 49,
 >  'CDF_MC_glob_k3_pvalue': 0.009799020097990201,
 >  'CDF_MC_glob_k3_cdf_mean': 0.6909529598164946}  
-```
+>```
 ![image](https://user-images.githubusercontent.com/22741246/169836185-ef7e4aba-d63b-4f29-8a70-4e6dd369a398.png)  
 
 The results now show that, of the (small number of) mutations on the protein surface, there is significant enrichment of mutations which increase the hydrophobicity of the residue.  
