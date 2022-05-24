@@ -33,7 +33,9 @@ This will test is the null and observed distributions are different, but won't s
 
 # MonteCarloTest
 
-This draws values from the null distribution of mutation scores (in proportion to their expected mutation rate according to the mutational spectrum). If there are N observed mutations in the data to be tested, it draws multiple sets of N mutations from the null and applies a summary statistic to each set. The distribution of summary statistics is then compared to the summary statistic of the observed data. The summary statistic is anything that can be calculated from an array of N floats.   
+This draws values from the null distribution of mutation scores (in proportion to their expected mutation rate according to the mutational spectrum). The `num_draws` parameter will define the minimum p-value that can be calculated. To be able to calculate smaller p-values (which can be very important when using multiple test correction), increase the `num_draws` parameter. This will slow down the calculations. 
+
+If there are N observed mutations in the data to be tested, it draws multiple sets (the number is set by `num_draws`) of N mutations from the null and applies a summary statistic to each set. The distribution of summary statistics is then compared to the summary statistic of the observed data. The summary statistic is anything that can be calculated from an array of N floats.   
 
 Two typical examples of the summary statistic might be the mean and the median.   
 
@@ -164,4 +166,72 @@ The choice of mean or median should depend on the data and the scoring metric. I
 
 CDFMonteCarloTest is designed as an alternative to the MonteCarloTest that is both robust to outlier values and suitable for scores with many repeated values.   
 
+# CDFMonteCarloTest
 
+This is a variation of the MonteCarloTest. Like the MonteCarloTest, the `num_draws` parameter will define the minimum p-value that can be calculated. To be able to calculate smaller p-values (which can be very important when using multiple test correction), increase the `num_draws` parameter. This will slow down the calculations.
+
+Instead of using the raw values, the CDFMonteCarloTest uses the scores after converting to the cumulative distribution of the null distribution and then calculates the sum (equivalent to the mean). This is similar to using the ranks instead of the raw values when using non-parametric tests like Mann-Whitney, except here the expected mutation rate is also considered when calculating the cumulative distribution. It may be that using the sum of ranks directly would work equally well. This has not been tested yet but feel free to have a go!  
+
+All raw scores are therefore converted to a value between 0 and 1 and large rare outliers are given values not too dissimilar from the rest of the scores.  
+ 
+For example, here are the raw FoldX ∆∆G scores used above for the MonteCarloTest examples and the CDF values they are converted to:
+![image](https://user-images.githubusercontent.com/22741246/169999673-24dd05a3-6952-4ef3-996e-4960e0c9c3f7.png)
+
+Running that case again, we can compare the results from the MonteCarloTest with mean and median and the CDFMonteCarloTest:
+```python
+from darwinian_shift import CDFMonteCarloTest
+
+# Same example as before, we just add the CDFMonteCarloTest to the statistics 
+n = d.run_gene(
+    'NOTCH3', pdb_id='4zlp', pdb_chain='A', lookup=f, start=1400, end=1430,
+    excluded_residues=[1416],
+    statistics=[MonteCarloTest(stat_function=np.mean, name='MC_Mean'), 
+                MonteCarloTest(stat_function=np.median, name='MC_Median'),
+               CDFMonteCarloTest()], 
+    
+    plot=True
+)
+```
+
+![image](https://user-images.githubusercontent.com/22741246/170000480-776625d1-b508-475d-b5b0-9aeefc99f7d2.png)
+![image](https://user-images.githubusercontent.com/22741246/170000504-baef368e-89f7-4a06-816b-45207b8f3b0b.png)
+![image](https://user-images.githubusercontent.com/22741246/170000529-d0a39c26-5f70-49ee-8c30-3407a5a005c8.png)
+
+The null distribution from the CDF test does not have the heavy right tail of the mean and is a much smoother distribution than the median.  
+
+```python
+n.get_pvalues()
+```
+```
+{'MC_Mean_glob_k3_pvalue': 0.1571842815718428,
+ 'MC_Median_glob_k3_pvalue': 0.012798720127987202,
+ 'CDF_MC_glob_k3_pvalue': 0.008599140085991401}
+``` 
+The CDF test returns a significant p-value in this case.   
+
+We can also repeat the second example from above, the boolean scores of whether a mutation is in the ligand-binding region (EGF10-11) of NOTCH3 or not. 
+```python
+# Run the same as before, but add the CDFMonteCarloTest
+n = d.run_gene(
+    gene='NOTCH3', lookup=egf_lookup,  # Set the new lookup
+    target_selection=np.arange(390, 467),  # Define the target as all residues in EGF10-11
+    statistics=[MonteCarloTest(stat_function=np.mean, name='MC_Mean'), 
+                MonteCarloTest(stat_function=np.median, name='MC_Median'), 
+               CDFMonteCarloTest()],
+    plot=True   # I'm not showing all of the plots output here 
+)
+```
+![image](https://user-images.githubusercontent.com/22741246/170001661-99a88808-ae0b-447c-a2e1-800cae737fa3.png)
+![image](https://user-images.githubusercontent.com/22741246/170001688-19b4e503-d631-439f-b198-033cbd930a9a.png)
+![image](https://user-images.githubusercontent.com/22741246/170001718-095e1aeb-57db-40e8-84b5-ee90d47cef43.png)
+
+```python
+n.get_pvalues()
+```
+```
+> {'MC_Mean_glob_k3_pvalue': 0.00019998000199980003,
+>  'MC_Median_glob_k3_pvalue': 1,
+>  'CDF_MC_glob_k3_pvalue': 0.00019998000199980003}
+```
+
+The CDF test is able to produce significant p-values for both of these examples, where before the Monte Carlo tests using either mean or the median had difficulties. It is a good all-round test and is therefore the default option.  
