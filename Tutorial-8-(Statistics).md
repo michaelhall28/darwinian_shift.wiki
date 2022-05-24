@@ -301,7 +301,9 @@ hide_top_and_right_axes()
 ```
 ![image](https://user-images.githubusercontent.com/22741246/170014507-d068eb84-4a4b-4cf4-8a85-8162acbcbf3b.png)   
 
-The error bars are 95% confidence intervals calculated using Monte Carlo for the null and bootstrap for the observed counts.  
+The error bars are 95% confidence intervals calculated using Monte Carlo for the null and bootstrap for the observed counts. 
+
+**Warning**: if the bins you define do not include all mutation scores you may get strange results. 
 
 If you want to use the ChiSquareTest but don't want to define the bins, it can do it for you. The bins will be formed that each have a minimum expected count (by default this is 5) and you can set a maximum number of bins (default is 10). They are made to split the expected distribution roughly evenly across the bins. I don't know what the use case is for this, but it is there if you want it. 
 
