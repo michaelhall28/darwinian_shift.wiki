@@ -1,4 +1,4 @@
-There are a few different statistical tests available to use. You can also write your own if it follows the required input and output of the statistics classes.   
+There are a few different statistical tests available to use. You can also write your own if it follows the required input (look at the `__call__` function of the classes at the top of `statistics.py`) and output (a dictionary) of the statistics classes.   
 
 Each test type may suit different data, different lookups, or different questions. There are no internal checks or warnings that the test used is valid, so make sure that your choice of test is appropriate for the data.  
 
