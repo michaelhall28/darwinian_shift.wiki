@@ -2,6 +2,12 @@ There are a few different statistical tests available to use. You can also write
 
 Each test type may suit different data, different lookups, or different questions. There are no internal checks or warnings that the test used is valid, so make sure that your choice of test is appropriate for the data.  
 
+The CDFMonteCarloTest is a test that is robust to outliers and appropriate for many forms of score distributions. It is therefore the default test.  
+
+This page contains a brief guide to each of the tests available, how to use them, and what cases they may be most appropriate for.   
+
+# Statistical tests available
+
 The tests can be roughly split into a few categories. 
 
 **Shift tests**
@@ -23,12 +29,6 @@ The choice of test will define what "higher" and "lower" mean.
 This will test is the null and observed distributions are different, but won't say whether the observed distribution is higher or lower than the expected distribution. It may therefore be useful for identifying cases that differ from the null model, but may be less helpful than the shift tests for inferring positive or negative selection of mutation features. 
 
 - KSTest
-
-***
-
-The CDFMonteCarloTest is a test that is robust to outliers and appropriate for many forms of score distributions. It is therefore the default test.  
-
-This page contains a brief guide to each of the tests available, how to use them, and what cases they may be most appropriate for.   
 
 
 # MonteCarloTest
@@ -82,11 +82,11 @@ n.get_pvalues()
 The result using the mean is not significant. The four very high values have a large influence on the distribution of null values. Any random draw from the null which contains one or more of those values will have a high mean value. The median is less influenced by those outliers, and detects that the ∆∆G values of the observed mutations are higher than expected under neutrality, even though they do not contain one of the outlier values.  
 
 This can be seen by looking at the observed mean/median compared to the distribution of means/medians expected under the null model. 
-The null distribution is in blue and the observed value is the black vertical line. These plots can be seen by setting `plot=True` in `d.run_gene` (which will also produce a few other plots) or 
+The null distribution is in blue and the observed value is the black vertical line. These plots can be seen by setting `plot=True` in `d.run_gene` (which will also produce a few other plots) or by running `n._run_statistical_tests(plot=True)`  
 ![image](https://user-images.githubusercontent.com/22741246/169859481-840ed254-e808-4439-9b30-0667d0633f79.png)
 ![image](https://user-images.githubusercontent.com/22741246/169859506-3c753eb7-c809-4d16-a5ac-afc86dc1855c.png)
 
-The heavy right tail on the null distribution of means is due to the outlier values. Capping those at 20 reduces that tail and means a similar p-value to the median result is obtained. 
+The heavy right tail on the null distribution of means is due to the outlier values. Capping those at 20 reduces that tail and a similar p-value to the median result is obtained. 
 ```python
 # Go through a series of steps to score the mutations, change the outlier values, and then run the tests
 # These steps (apart from the changing of the outlier values) are done as part of d.run_gene
@@ -104,7 +104,7 @@ n.apply_scores()
 n.null_scores[n.null_scores >  20] = 20
 
 # Now we can run the tests
-n._run_statistical_tests(plot=True)  # Show the plots
+n._run_statistical_tests(plot=True) 
 ```
 ![image](https://user-images.githubusercontent.com/22741246/169868448-c1893c6f-292c-4235-ae0a-3f449479fc0b.png)
 ![image](https://user-images.githubusercontent.com/22741246/169868460-cbb0a6f7-f18f-43eb-98f5-6ff40e5ef011.png)
@@ -119,5 +119,49 @@ n.get_pvalues()
 ```
 Now both the mean and median give significant results.  
 
+***
+
+Now a second example, showing that the median can be insensitive to changes in the distribution if there are many repeated values.  
+
+The ligand-binding region of NOTCH3 is the EGF repeats 10 and 11. We can test for enrichment of mutations in these two domains compared to the rest of the protein.  
+
+```python
+from darwinian_shift import SequenceDistanceLookup
+
+# Define a lookup. The SequenceDistanceLookup measure the distance from mutations to target residues or nucleotides. 
+# Setting boolean=True means it just returns 1 if the mutations are in the target or 0 if not. 
+# There are therefore only two possible scores for mutations and there will be many repeated values.  
+egf_lookup = SequenceDistanceLookup(
+    boolean=True, 
+    name='EGF10-11'
+)
+
+n = d.run_gene(
+    gene='NOTCH3', lookup=egf_lookup,  # Set the new lookup
+    target_selection=np.arange(390, 467),  # Define the target as all residues in EGF10-11
+    statistics=[MonteCarloTest(stat_function=np.mean, name='MC_Mean'), 
+                MonteCarloTest(stat_function=np.median, name='MC_Median')],
+    plot=True   # I'm not showing all of the plots output here 
+)
+```
+
+The test using mean shows that the observed number of mutations in the ligand binding region is much higher than expected - the null distribution shows that between 0% and 8% of mutations would be expected to occur in EGF10-11 (so the mean scores are between 0 and 0.08) but the observed proportion of 12%.   
+
+There is no visible distribution for the median. This is because in every draw from the null there are never enough mutations in the ligand-binding region (with score 1) to increase the median score above 0. The median score for the observed mutations is also 0, so no difference between null model and observed data is detected.  
+![image](https://user-images.githubusercontent.com/22741246/169994526-0932ec7d-6dbe-431a-968f-921e31d89451.png)
+![image](https://user-images.githubusercontent.com/22741246/169994551-b766fa31-606e-40df-9677-55e1dca53dfd.png)
+
+This is reflected in the p-values:
+```python
+n.get_pvalues()
+```
+```
+> {'MC_Mean_glob_k3_pvalue': 0.00019998000199980003,
+>  'MC_Median_glob_k3_pvalue': 1}
+```
  
+The choice of mean or median should depend on the data and the scoring metric. If there are many repeated values, median may not detect real changes in the distribution. If there are large outlier scores that are unreliable or should not have a large influence, then using the mean  may lead to false positive or false negative results, depending on whether the outlier scores are seen in the observed data.   
+
+CDFMonteCarloTest is designed as an alternative to the MonteCarloTest that is both robust to outlier values and suitable for scores with many repeated values.   
+
 
