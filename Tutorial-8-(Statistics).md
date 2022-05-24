@@ -235,3 +235,32 @@ n.get_pvalues()
 ```
 
 The CDF test is able to produce significant p-values for both of these examples, where before the Monte Carlo tests using either mean or the median had difficulties. It is a good all-round test and is therefore the default option.  
+
+# CDFZTest
+
+You may have noticed that in one of the examples above the null distribution of the CDF test looks like a normal distribution:  
+![image](https://user-images.githubusercontent.com/22741246/170000529-d0a39c26-5f70-49ee-8c30-3407a5a005c8.png)  
+
+This is because it is the sum of independent random variables, so the central limit theorem says it will tend towards a normal distribution as the number of mutations increases. The CDFZTest uses the normal approximation to the CDFMonteCarloTest. It is both much faster to run and can calculate much smaller p-values than the CDFMonteCarloTest.  
+
+![image](https://user-images.githubusercontent.com/22741246/170008930-0e55ca8a-752d-4827-8570-250a2f719213.png)
+
+However, not all cases will be well approximated by a normal distribution.
+
+```python
+# This will have a skewed distribution with a small sample size
+# Not good for the normal approximation
+n = d.run_gene(
+    gene='NOTCH3', lookup=egf_lookup,  # Use the boolean StructuralDistanceLookup
+    target_selection=np.arange(390, 392),  # Define a very small target
+    start=380, end=430,   # Only use a small region so there is a small sample size
+    statistics=[CDFMonteCarloTest(), CDFZTest()],
+)
+```  
+
+![image](https://user-images.githubusercontent.com/22741246/170009557-b203caa4-ae70-4fb2-8926-5faad37fcedc.png)
+
+It can be a very convenient and fast test, but you must be careful that it is appropriate for the data.  
+
+
+
