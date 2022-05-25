@@ -1,31 +1,31 @@
 # Overview
 
-### [About](https://github.com/michaelhall28/darwinian_shift/wiki#about)
+[About](https://github.com/michaelhall28/darwinian_shift/wiki#about)
 
 # Set up
 
-### [Installation](https://github.com/michaelhall28/darwinian_shift/wiki#installation)
+[Installation](https://github.com/michaelhall28/darwinian_shift/wiki#installation)
 
-### [Reference data](https://github.com/michaelhall28/darwinian_shift/wiki/Reference-data)
+[Reference data](https://github.com/michaelhall28/darwinian_shift/wiki/Reference-data)
 
 # Guides
 
-### [Basic Usage](https://github.com/michaelhall28/darwinian_shift/wiki/Basic-usage)
+[Basic Usage](https://github.com/michaelhall28/darwinian_shift/wiki/Basic-usage)
 
-### [Mutation data](https://github.com/michaelhall28/darwinian_shift/wiki/Mutation-data)
+[Mutation data](https://github.com/michaelhall28/darwinian_shift/wiki/Mutation-data)
 
-### [Plotting results from a single analysis](https://github.com/michaelhall28/darwinian_shift/wiki/Plotting-results-from-a-single-analysis)
+[Plotting results from a single analysis](https://github.com/michaelhall28/darwinian_shift/wiki/Plotting-results-from-a-single-analysis)
 
-### [Plotting two scores](https://github.com/michaelhall28/darwinian_shift/wiki/Plotting-two-scores)
+[Plotting two scores](https://github.com/michaelhall28/darwinian_shift/wiki/Plotting-two-scores)
 
-### [Analysing multiple genes](https://github.com/michaelhall28/darwinian_shift/wiki/Analysing-multiple-genes)
+[Analysing multiple genes](https://github.com/michaelhall28/darwinian_shift/wiki/Analysing-multiple-genes)
 
-### [More running options](https://github.com/michaelhall28/darwinian_shift/wiki/More-running-options)
+[More running options](https://github.com/michaelhall28/darwinian_shift/wiki/More-running-options)
 
-### [Lookup Classes](https://github.com/michaelhall28/darwinian_shift/wiki/Lookup-Classes)
+[Lookup Classes](https://github.com/michaelhall28/darwinian_shift/wiki/Lookup-Classes)
 
-### [Statistics](https://github.com/michaelhall28/darwinian_shift/wiki/Statistics)
+[Statistics](https://github.com/michaelhall28/darwinian_shift/wiki/Statistics)
 
-### [Mutational spectra](https://github.com/michaelhall28/darwinian_shift/wiki/Mutational-spectra)
+[Mutational spectra](https://github.com/michaelhall28/darwinian_shift/wiki/Mutational-spectra)
 
-### [Exploring UniProt data](https://github.com/michaelhall28/darwinian_shift/wiki/Exploring-UniProt-data)
+[Exploring UniProt data](https://github.com/michaelhall28/darwinian_shift/wiki/Exploring-UniProt-data)
