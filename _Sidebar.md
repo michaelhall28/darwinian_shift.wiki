@@ -31,3 +31,5 @@
 [Exploring UniProt data](https://github.com/michaelhall28/darwinian_shift/wiki/Exploring-UniProt-data)
 
 [Exploring PDBe-KB data](https://github.com/michaelhall28/darwinian_shift/wiki/Exploring-PDBe-KB-data)
+
+[Plotting UniProt domains](https://github.com/michaelhall28/darwinian_shift/wiki/Plotting-UniProt-domains)
