@@ -29,3 +29,5 @@
 [Mutational spectra](https://github.com/michaelhall28/darwinian_shift/wiki/Mutational-spectra)
 
 [Exploring UniProt data](https://github.com/michaelhall28/darwinian_shift/wiki/Exploring-UniProt-data)
+
+[Exploring PDBe-KB data](https://github.com/michaelhall28/darwinian_shift/wiki/Exploring-PDBe-KB-data)
