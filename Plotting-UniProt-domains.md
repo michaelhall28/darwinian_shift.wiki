@@ -1,3 +1,5 @@
+# Plotting domain locations
+
 This is a short guide to showing the locations of protein domains under plots showing mutation locations (e.g. lollipop plots, sliding window plots, or bar plots of mutation density).   
 
 This uses UniProt data to define the domain boundaries, but the plot can be made with any set of boundaries.  
@@ -185,5 +187,48 @@ hide_top_and_right_axes(axes[1])
 ```
 ![image](https://user-images.githubusercontent.com/22741246/171213005-63bbef85-6426-49c2-908b-5beb43ad6c97.png)
 
+# Plotting mutation density per domain
 
+Instead of showing the domains under the bar plots, you can label the bars instead. There is a function to make this slightly quicker than doing it all manually. 
+
+```python
+from darwinian_shift import plot_mutation_counts_in_uniprot_features
+bins, types, descriptions = plot_mutation_counts_in_uniprot_features(notch3_section, notch3_uniprot_data, 
+                                         feature_types=('transmembrane region', 'domain', 'repeat'), min_gap=1,
+                                         return_bins=True)
+```
+![image](https://user-images.githubusercontent.com/22741246/171215369-5242e783-100a-49b1-a116-03ffca15bdfb.png)
+
+The colours just rotate round the default Matplotlib colours. You can run once to get the bins, domain types and descriptions (or run `get_bins_for_uniprot_features`), and then run again with your colours defined. 
+
+
+```python
+colours = []
+heights = []
+for type_, description in zip(types, descriptions):
+    if description is not None and description.startswith('EGF-like'):
+        colours.append('C0')
+        heights.append(1)
+    elif type_ == 'transmembrane region':
+        colours.append('C1')
+        heights.append(1)
+    elif description is not None and description.startswith('LNR'):
+        colours.append('C2')
+        heights.append(1)
+    elif description is not None and description.startswith('ANK'):
+        colours.append('C3')
+        heights.append(1)
+    else:
+        colours.append('#bbbbbb')
+        heights.append(0)
+
+
+plot_mutation_counts_in_uniprot_features(notch3_section, notch3_uniprot_data, 
+                                         feature_types=('transmembrane region', 'domain', 'repeat'), min_gap=1,
+                                         return_bins=False, colours=colours)
+```
+![image](https://user-images.githubusercontent.com/22741246/171215912-bc8aa8d0-e674-4e3e-a9d1-017b7cf9a74d.png)
+
+
+You can also set the labels, minimum gap between domains and other options. See the function docstring.  
 
