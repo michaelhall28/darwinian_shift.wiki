@@ -35,3 +35,5 @@
 [Plotting UniProt domains](https://github.com/michaelhall28/darwinian_shift/wiki/Plotting-UniProt-domains)
 
 [Find PDB structures for transcript](https://github.com/michaelhall28/darwinian_shift/wiki/Find-PDB-structures-for-transcript)
+
+[Aligning PDB structures to protein sequence (with SIFTS)](https://github.com/michaelhall28/darwinian_shift/wiki/Aligning-PDB-structures-to-protein-sequence-(with-SIFTS))
