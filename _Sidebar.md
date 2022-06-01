@@ -33,3 +33,5 @@
 [Exploring PDBe-KB data](https://github.com/michaelhall28/darwinian_shift/wiki/Exploring-PDBe-KB-data)
 
 [Plotting UniProt domains](https://github.com/michaelhall28/darwinian_shift/wiki/Plotting-UniProt-domains)
+
+[Find PDB structures for transcript](https://github.com/michaelhall28/darwinian_shift/wiki/Find-PDB-structures-for-transcript)
