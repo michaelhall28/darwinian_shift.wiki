@@ -14,8 +14,8 @@ $ git clone https://github.com/michaelhall28/darwinian_shift
 Use conda to install the dependencies, activate the environment and run Root to compile the code for comparing datasets  
 ```
 $ cd darwinian_shift  
-$ conda env create -f environment.yml`  
-$ conda activate dsenv`  
+$ conda env create -f environment.yml  
+$ conda activate dsenv  
 $ root -b -l -q darwinian_shift/dataset_comparison/root/homtests.C+
 ```
 
