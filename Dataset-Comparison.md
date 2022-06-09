@@ -1,16 +1,14 @@
 Comparing selection in the same genes between datasets is tricky. Many factors can alter the apparent selection, such as the sequencing depth, the size of the tissue sample, or the mutational spectrum. This repository contains some initial attempts to compare datasets while accounting for the mutational spectrum. It cannot account for the other factors.    
 
-I have not tested thoroughly that these statistical tests are correct, such as testing if they produce p-values below 0.05 5% of the time for the null hypothesis (no difference between datasets), or what kind of changes between datasets that the tests have the power to detect. So it is not known yet whether the tests can reliably identify actual, useful biological differences between datasets.  
+I have not tested thoroughly that these statistical tests are correct, such as testing if they produce p-values below 0.05 5% of the time for the null hypothesis (no difference between datasets), whether the tests are valid for discrete distributions, what kind of changes between datasets that the tests have the power to detect. So it is not known yet whether the tests can reliably identify actual, useful biological differences between datasets.  
 
  \* **Any results should be interpreted very cautiously.** * 
 
-The code is available for you to use and experiment with, and maybe turn into a proper method for dataset comparison.  
+The code is available for you to use and experiment with, and maybe turn into some proper methods for dataset comparison.  
 
 
 There are a few tests available:
-- A weighted Anderson-Darling test for the distribution of mutations across genes
- 
-  - This could potentially be adapted to work for other scores (not just location of mutations). 
+- A weighted Anderson-Darling test for comparing distributions (of mutation locations or scores from a metric) 
 - A weighted chi-squared test for comparing the relative mutation counts in two regions 
 - A likelihood-ratio test for comparing the relative mutation counts in two regions 
 
@@ -19,7 +17,7 @@ The weighted Anderson-Darling test and the weighted chi-squared test are wrapper
 
 ## Weighted Anderson-Darling test
 
-This compares the cumulative distributions of mutation locations. It adjusts for the differences caused by the mutational spectrum before making the comparison. 
+This compares the cumulative distributions of mutation locations or mutation scores. It adjusts for the differences caused by the mutational spectrum before making the comparison. 
 
 There are actually three tests available here:
 -	Anderson-Darling
@@ -45,7 +43,7 @@ However, weighted Anderson-Darling test weights the mutations by the inverse of 
 This is a very extreme example of bias due to the gene sequence and the mutational spectra. In practice, the mutational spectrum may not make much difference and standard, unweighted statistical tests may still work fine.   
 
 
-### Running on real data
+### Comparing mutation locations in real data
 To show how to run the code, I’ll compare the mutations from [normal human skin](https://aacrjournals.org/cancerdiscovery/article/11/2/340/3261/) and [normal human oesophagus](http://science.sciencemag.org/content/early/2018/10/17/science.aau3879). The mutation data can be downloaded from those papers.
 
 ```python
@@ -124,9 +122,42 @@ plt.ylim([0, 6])
 
 There is a much larger peak in the oesophagus data around residue 400 - this is the ligand binding region. 
 
+### Comparing metric scores 
+As well as comparing the locations of mutations, we can compare the distribution of metric scores.  
+As an example, let's compare the conservation scores of mutants in normal skin and oesophagus in _NOTCH3_.
+
+```python
+from darwinian_shift import BigwigLookup
+# Load the BigWig file of phyloP2 conservation scores
+bw = BigwigLookup("tests/lookup_tests/phylop_bw_section.bw")
+
+# Run analysis of the gene in both datasets using the conservation scores
+# This will fill the 'score' column of the mutation dataframes with the conservation scores. 
+notch3_skin = skin_project.run_gene(gene='NOTCH3', lookup=bw)
+notch3_oe = oe_project.run_gene(gene='NOTCH3', lookup=bw)
+
+# Now you can specify the 'value_col' which is used for the distribution values. 
+# The 'position_col' determines the grouping for normalising by the expected mutation rate. 
+# The default value is 'residue' and is the same as used when comparing mutation location. 
+print(homtest_sections(notch3_skin, notch3_oe, position_col='residue', value_col='score'))
+
+cdf_comparison_plot(notch3_skin, notch3_oe, position_col='residue', value_col='score', 
+                    label1='Skin', label2='Oesophagus', show_unweighted=False)
+plt.xlabel('Conservation')
+hide_top_and_right_axes()
+```
+> ```
+> {'KS': HOMTEST_RESULT(statistic=0.1896260610628902, pvalue=0.007441348670403957),
+>  'CVM': HOMTEST_RESULT(statistic=0.912508626007725, pvalue=0.003952522811824233),
+>  'AD': HOMTEST_RESULT(statistic=4.358620492828586, pvalue=0.005838625791942498)}
+> ```
+
+![image](https://user-images.githubusercontent.com/22741246/172868693-5a44bd4e-768c-426c-ae28-7b6bc7103170.png)
+
+The mutations in the oesophagus are on significantly more conserved bases than the mutations in skin. This is consistent with the results above showing that the mutations in the oesophagus are more concentrated in the ligand-binding region. 
 
 ### Notes
 
 By default, the mutations are weighted using the inverse of the expected mutation rate *per codon*. I found weighting by the inverse of the expected mutation rate per nucleotide was too extreme – the occurrence of any mutations with very low expected mutation rates could be enough to strongly distort the distribution and produce a (possibly false) significant result. It is not a great sign of method robustness if changes like this can substantially alter the analysis...
 
-This method could in theory be adapted to compare any distributions of mutation scores. You could still weight by the inverse of the expected mutation rate per codon, but use the metric you want for the score instead of the residue number. The current functions would not work directly for this, but you could use them as a template.
+This method was written first for comparing the distribution of mutation locations (residue numbers). The little testing that has been done was using mutation locations. The functions have been adapted to be able to use any column of the dataframe for the values in the distribution (this is likely to be the 'score' column in most useful cases). This has not been tested at all, beyond checking that the functions run and produce an output. 
