@@ -204,3 +204,6 @@ For strong selection, the choice of spectrum may not make much difference to the
 
 See the supplementary text of [this preprint](https://doi.org/10.1101/2020.03.31.018325) for a longer discussion. 
 
+
+***
+[Previous](https://github.com/michaelhall28/darwinian_shift/wiki/Statistics) | [Next](https://github.com/michaelhall28/darwinian_shift/wiki/Exploring-UniProt-data)
