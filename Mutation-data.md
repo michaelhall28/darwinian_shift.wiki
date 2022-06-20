@@ -68,3 +68,7 @@ d.data.head()
 > |  2 | PD30272ah  |    19 | 15296398 | G     | T     |
 > |  3 | PD30272aj  |    19 | 15288563 | G     | C     |
 > |  4 | PD30272aw  |    19 | 15299825 | G     | A     |
+
+
+***
+[Previous](https://github.com/michaelhall28/darwinian_shift/wiki/Basic-usage) | [Next](https://github.com/michaelhall28/darwinian_shift/wiki/Plotting-results-from-a-single-analysis)
