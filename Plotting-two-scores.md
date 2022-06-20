@@ -13,7 +13,7 @@ d = DarwinianShift(
 )
 ```
 
-Then define our two scores to plot. We'll use phyloP conservation scores and squared fluctuations of residues from an ANM analysis using the ProDy package. For a more detailed explanation of the arguments used here see the tutorials on Lookups and More options for running. 
+Then define our two scores to plot. We'll use phyloP conservation scores and squared fluctuations of residues from an ANM analysis using the ProDy package. For a more detailed explanation of the arguments used here see the tutorials on [Lookup classes](https://github.com/michaelhall28/darwinian_shift/wiki/Lookup-Classes) and [More options for running](https://github.com/michaelhall28/darwinian_shift/wiki/More-running-options). 
 ```python 
 from darwinian_shift import BigwigLookup, ProDyLookup
 
