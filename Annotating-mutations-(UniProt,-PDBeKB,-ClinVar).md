@@ -127,3 +127,7 @@ annot_df[~pd.isnull(annot_df['GeneSymbol'])][cols]
 > | Y423C      | single nucleotide variant | NM_000435.3(NOTCH3):c.1268A>G (p.Tyr423Cys)  | NOTCH3       | Pathogenic                   |               1 | GRCh37     |           19 | 1.52999e+07 | 1.52999e+07 | T                 | C                 | criteria provided, single submitter                  |
 > | R332C      | single nucleotide variant | NM_000435.3(NOTCH3):c.994C>T (p.Arg332Cys)   | NOTCH3       | Pathogenic                   |               1 | GRCh37     |           19 | 1.53023e+07 | 1.53023e+07 | G                 | A                 | criteria provided, single submitter                  |
 > | R427C      | single nucleotide variant | NM_000435.3(NOTCH3):c.1279C>T (p.Arg427Cys)  | NOTCH3       | not provided                 |               0 | GRCh37     |           19 | 1.52999e+07 | 1.52999e+07 | G                 | A                 | no assertion provided                                |
+
+
+***
+[Previous](https://github.com/michaelhall28/darwinian_shift/wiki/Aligning-PDB-structures-to-protein-sequence-(with-SIFTS)) | [Next](https://github.com/michaelhall28/darwinian_shift/wiki/Dataset-Comparison)
