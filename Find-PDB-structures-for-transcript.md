@@ -24,3 +24,7 @@ Where there are multiple chains of the same protein in the same structure, they 
 There are options to specify the method (e.g. X-ray), the minimum resolution, and to filter out structures with a mutation flag.  
 
 An alternative method would be to map the transcript id to the UniProt accession (which can be done on the UniProt website or using the `get_uniprot_acc_from_transcript_id` function) and then use the PDBe API (https://www.ebi.ac.uk/pdbe/graph-api/pdbe_doc/#api-UniProt-GetUNPUniPDB). 
+
+
+***
+[Previous](https://github.com/michaelhall28/darwinian_shift/wiki/Plotting-UniProt-domains) | [Next](https://github.com/michaelhall28/darwinian_shift/wiki/Aligning-PDB-structures-to-protein-sequence-(with-SIFTS))
