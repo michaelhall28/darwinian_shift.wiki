@@ -200,3 +200,5 @@ hide_top_and_right_axes()
 ```
 ![image](https://user-images.githubusercontent.com/22741246/169341818-71db56b9-39c6-4867-b64b-471cd7c3f0bb.png)
 
+***
+[Previous](https://github.com/michaelhall28/darwinian_shift/wiki/Mutation-data) | [Next](https://github.com/michaelhall28/darwinian_shift/wiki/Plotting-two-scores)
