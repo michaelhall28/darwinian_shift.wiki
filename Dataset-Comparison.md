@@ -4,8 +4,18 @@ I have not tested thoroughly that these statistical tests are correct, such as t
 
  \* **Any results should be interpreted very cautiously.** * 
 
-The code is available for you to use and experiment with, and maybe turn into some proper methods for dataset comparison.  
 
+It may not be worth the complication of these statistical tests, given that 
+- comparison between datasets is difficult for reasons beyond the statistics
+- the mutational spectrum is not a brilliant predictor of the real mutation rate of each mutation
+- for most real cases I have looked at, the mutational spectrum does not strongly influence the results. 
+- I wouldn't necessarily trust a conclusion based on a single statistical test anyway, so hopefully whatever results you have would be supported by other evidence
+
+It may therefore be preferable to first check that the expected distribution/counts of mutations are not very different between the datasets and then just use a standard (unweighted) statistical test for the comparison. 
+
+Despite all of the warnings, the code is available for you to use and experiment with, and maybe turn into some proper methods for dataset comparison. It may also be useful to compare to any simpler statistical tests and confirm that the results from the two methods are consistent (i.e. check that included the mutational spectrum doesn't completely change the interpretation of the data).   
+
+***
 
 There are a few tests available:
 - A weighted Anderson-Darling test for comparing distributions (of mutation locations or scores from a metric) 
@@ -161,3 +171,119 @@ The mutations in the oesophagus are on significantly more conserved bases than t
 By default, the mutations are weighted using the inverse of the expected mutation rate *per codon*. I found weighting by the inverse of the expected mutation rate per nucleotide was too extreme – the occurrence of any mutations with very low expected mutation rates could be enough to strongly distort the distribution and produce a (possibly false) significant result. It is not a great sign of method robustness if changes like this can substantially alter the analysis...
 
 This method was written first for comparing the distribution of mutation locations (residue numbers). The little testing that has been done was using mutation locations. The functions have been adapted to be able to use any column of the dataframe for the values in the distribution (this is likely to be the 'score' column in most useful cases). This has not been tested at all, beyond checking that the functions run and produce an output. 
+
+# Comparing mutation counts in bins
+
+The Anderson-Darling test compares an entire distribution of continuous values. There are two other tests available if instead you want to compare mutation counts in bins.   
+
+For example, to compare the proportion of mutations in a particular protein domain in two different datasets.  
+If the mutational spectrum could be ignored, the data would be a simple contingency table, appropriate for the chi-squared or Fisher exact tests (depending on counts in each bin).  
+
+ 
+|              |   domain | rest of gene | 
+|-------------:|---------:|-------------:|
+| Experiment 1 |        A |            B |
+| Experiment 2 |        C |            D |
+
+The tests below adjust the counts and the statistical test to account for the mutational spectrum. Following the same principle as the weighted Anderson-Darling test above, the mutation counts are weighted by the inverse of the expected mutation rate. 
+
+
+## Chi-squared test
+
+The `chi2_test_window` is set up to compare counts inside and outside of a contiguous section of a gene.  
+
+Here we will use the ligand-binding region (residues 391-467) of NOTCH3 as the example. 
+
+```python
+from darwinian_shift.dataset_comparison import chi2_test_window
+
+# Use the projects from above. 
+# Make some sections with the mutations from skin and oesophagus in NOTCH3
+notch3_skin = skin_project.make_section(gene='NOTCH3')
+notch3_oe = oe_project.make_section(gene='NOTCH3')
+
+# Run the test. This counts the number of mutations inside and outside the ligand-binding region
+# Verbose=True prints the counts, the chi2 statistic and the degrees of freedom. 
+# Verbose=False will just return the p-value
+p = chi2_test_window(notch3_skin, notch3_oe, start=391, end=467, verbose=True)
+print('p-value=', p)
+```
+> ```
+> Counts1 [501.0, 26.0]
+> Counts2 [123.0, 22.0]
+> Weighted Counts1 [1702.4967041015625, 126.50956726074219]
+> Weighted Counts2 [2811.44287109375, 526.1992797851562]
+> chi 5.013175174003324
+> ndf 1
+> igood 0
+> Residuals [ 0.84228338 -2.07454426]
+> p-value= 0.02515512901317989
+> ```
+
+This test requires at least 10 'effective events' in each bin. If any of the counts are lower than this an error will be raised (you can turn this off if you really want to by setting `allow_low_counts=True`, but the results will not be valid). 
+
+The function `chi2_test_window` calls the more flexible function `chi2_test_sections` to run the test.   
+This can run a weighted chi2 test with any number of bins using any of the columns in the mutations dataframes as the value to be binned.  
+
+As an example, we will use phyloP2 conservation scores to bin the mutations. 
+```python
+from darwinian_shift.dataset_comparison import chi2_test_sections
+
+# Create sections for the skin and oesophagus data for NOTCH3
+# with the 'score' column from the bw lookup class (defined in the 'Comparing metric scores' section above) 
+notch3_skin = skin_project.run_gene(gene='NOTCH3', lookup=bw)
+notch3_oe = oe_project.run_gene(gene='NOTCH3', lookup=bw)
+
+# Split mutations into those with a conservation score below 3 (between -infinity and 3),
+# between 3 and 6, and above 6 (between 6 and +infinity)
+p = chi2_test_sections(notch3_skin, notch3_oe, bin_boundaries=[-np.inf, 3, 6, np.inf], 
+                   value_col='score', verbose=True)
+print('p-value =', p)
+```
+> ```
+> Counts1 [206.0, 126.0, 195.0]
+> Counts2 [27.0, 22.0, 96.0]
+> Weighted Counts1 [617.8431396484375, 389.1934509277344, 821.9695434570312]
+> Weighted Counts2 [688.2889404296875, 589.9503173828125, 2059.401611328125]
+> chi 9.960371514313353
+> ndf 2
+> igood 0
+> Residuals [ 2.3586537   0.72090126 -1.96911797]
+> p-value = 0.006872785769770655
+> ```
+
+For any arbitrary categorising of mutations, create a new column in the `null_mutations` and `observed_mutations` dataframes for both Sections, and then pass that new column to the `value_col` argument of the `chi2_test_sections` function. For example, each category could be given an integer value, and the `bin_boundaries` could be placed anywhere between the integers (e.g. `[-np.inf, 0.5, 1.5...]`).  
+
+Say, for some reason, we wanted the very high and the low conservation scores to be in the same bin, and scores between 3 and 6 to be in the other bin. 
+```python
+
+# Create a bin_number column that is 1 if the score is between 3 and 6 and 0 otherwise
+# The values in the column must be a floats so we convert from the True/False scores.  
+notch3_skin.null_mutations['bin_number'] = ((notch3_skin.null_mutations['score'] >= 3) & 
+                                            (notch3_skin.null_mutations['score'] <= 6)).astype('float')
+notch3_skin.observed_mutations['bin_number'] = ((notch3_skin.observed_mutations['score'] >= 3) & 
+                                            (notch3_skin.observed_mutations['score'] <= 6)).astype('float')
+notch3_oe.null_mutations['bin_number'] = ((notch3_oe.null_mutations['score'] >= 3) & 
+                                            (notch3_oe.null_mutations['score'] <= 6)).astype('float')
+notch3_oe.observed_mutations['bin_number'] = ((notch3_oe.observed_mutations['score'] >= 3) & 
+                                            (notch3_oe.observed_mutations['score'] <= 6)).astype('float')
+
+# Use the bin_number column as the 'value_col'
+p = chi2_test_sections(notch3_skin, notch3_oe, bin_boundaries=[-np.inf, 0.5, np.inf], 
+                   value_col='bin_number', verbose=True)
+print('p-value =', p)
+```
+> ```
+> Counts1 [400.0, 127.0]
+> Counts2 [123.0, 22.0]
+> Weighted Counts1 [1437.5181884765625, 391.48809814453125]
+> Weighted Counts2 [2747.691650390625, 589.9503173828125]
+> chi 0.6904207326611052
+> ndf 1
+> igood 0
+> Residuals [-0.36640339  0.74576758]
+> p-value = 0.40602131080936354
+> ```
+
+
+
