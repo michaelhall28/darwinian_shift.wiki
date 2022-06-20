@@ -396,3 +396,6 @@ n.get_pvalues()
 > {'ks_glob_k3_pvalue': 0.0004760061816673066}
 > ```
 
+
+***
+[Previous](https://github.com/michaelhall28/darwinian_shift/wiki/Lookup-Classes) | [Next](https://github.com/michaelhall28/darwinian_shift/wiki/Mutational-spectra)
