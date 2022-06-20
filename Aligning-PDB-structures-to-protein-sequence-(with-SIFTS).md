@@ -52,3 +52,6 @@ get_sifts_alignment_for_chain('3cu1', 'B', '.')
 | 3cu1     | B           | V             |            137 | P05230       | V                 |                152 |
 
 The files did not have to be downloaded again, the alignment was read from the previous downloaded files. 
+
+***
+[Previous](https://github.com/michaelhall28/darwinian_shift/wiki/Find-PDB-structures-for-transcript) | [Next](https://github.com/michaelhall28/darwinian_shift/wiki/Annotating-mutations-(UniProt,-PDBeKB,-ClinVar))
