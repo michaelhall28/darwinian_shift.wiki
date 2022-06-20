@@ -3,7 +3,7 @@ There are several functions available for quick plotting of the data and compari
 There are many options to alter the appearance of these plots which are described in the function docstrings. 
 If you want to make some other visualisation, the raw data used to create these graphs is in the `observed_mutations` and `null_mutations` attributes of the Section object (e.g. `notch3.observed_mutations` and `notch3.null_mutations`for the examples below). 
 
-There are also some plots specific to certain statistical tests. These will be described in the wiki page for the statistics.  
+There are also some plots specific to certain statistical tests. These will be described in the [wiki page for the statistics](https://github.com/michaelhall28/darwinian_shift/wiki/Statistics).  
 
 For the example, we'll use phyloP scores of evolutionary conservation to analyse mutations in a section of _NOTCH3_.  
 First, setup the project and run the analysis.  
