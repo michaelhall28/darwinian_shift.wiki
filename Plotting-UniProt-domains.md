@@ -232,3 +232,6 @@ plot_mutation_counts_in_uniprot_features(notch3_section, notch3_uniprot_data,
 
 You can also set the labels, minimum gap between domains and other options. See the function docstring.  
 
+
+***
+[Previous](https://github.com/michaelhall28/darwinian_shift/wiki/Exploring-PDBe-KB-data) | [Next](https://github.com/michaelhall28/darwinian_shift/wiki/Find-PDB-structures-for-transcript)
