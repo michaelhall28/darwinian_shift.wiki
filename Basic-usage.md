@@ -106,3 +106,8 @@ notch3.get_results_dictionary()
 Each statistical result will contain the observed mean and median score, along with the expected mean and median based on the null model of neutral evolution. The differences between the expected and observed values are also recorded as the mean and median shift. Multiple null models can be used that assume different constructions of the mutational spectra, so a suffix of the name of the mutational spectrum is added. Here the default mutational spectrum has the name 'glob_k3' - a trinucleotide (kmer of 3) spectrum calculated from all mutations in the dataset (a global spectrum).  
 
 The results specific to the statistical test have a prefix of the test name followed by the mutational spectrum name. Here CDF_MC is the test name. 
+
+
+***
+
+[Previous](https://github.com/michaelhall28/darwinian_shift/wiki) | [Next](https://github.com/michaelhall28/darwinian_shift/wiki/Mutation-data)
