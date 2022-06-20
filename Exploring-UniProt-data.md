@@ -109,3 +109,7 @@ uniprot_exploration?
 
 
 See also the options for the `UniprotLookup` class, which is used internally in the `uniprot_exploration` function and can be passed arguments using `uniprot_kwargs`. This can be used to define the features to be tested and the mapping of Ensembl transcript ids to UniProt accessions.  
+
+
+***
+[Previous](https://github.com/michaelhall28/darwinian_shift/wiki/Mutational-spectra) | [Next](https://github.com/michaelhall28/darwinian_shift/wiki/Exploring-PDBe-KB-data)
