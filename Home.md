@@ -77,6 +77,16 @@ Individual reference fasta files and exon files can also be specified.
 See [Reference data](https://github.com/michaelhall28/darwinian_shift/wiki/Reference-data) for more details.  
 
 
+## Tips/Notes
+
+There are various tutorials available in this wiki.  
+
+If you are running analysis repeatedly on the same dataset, [saving the mutational spectrum for reuse](https://github.com/michaelhall28/darwinian_shift/wiki/Mutational-spectra#saving-and-loading-mutational-spectra) could save you a lot of computation time.  
+
+Have a look at the existing [lookup classes](https://github.com/michaelhall28/darwinian_shift/tree/master/darwinian_shift/lookup_classes) to see the types of analysis that are available and find examples that can be adapted for any other metrics you want to analyse.  
+
+The UniProt update in May 2022 altered their ID mapping (which was used to convert Ensembl transcript IDs to UniProt accessions). If you want to use the `UniProtLookup` or `PDBeKBLookup` classes or the `uniprot_exploration` or `pdbe_kb_exploration` functions, make sure you have the latest code from the repository (30/05/22 or later).   
+
 
 ***
 
