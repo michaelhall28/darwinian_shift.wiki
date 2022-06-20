@@ -348,3 +348,6 @@ surface_hydro_section.get_results_dictionary()
 The results now show that, of the (small number of) mutations on the protein surface, there is significant enrichment of mutations which increase the hydrophobicity of the residue.  
 
 Note that 'num_mutations' is now much lower, because some mutations (those with a low SASA) have been excluded from the test.
+
+***
+[Previous](https://github.com/michaelhall28/darwinian_shift/wiki/More-running-options) | [Next](https://github.com/michaelhall28/darwinian_shift/wiki/Statistics)
