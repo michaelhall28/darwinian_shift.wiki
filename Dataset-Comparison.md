@@ -17,10 +17,9 @@ Despite all of the warnings, the code is available for you to use and experiment
 
 ***
 
-There are a few tests available:
+There are two tests available:
 - A weighted Anderson-Darling test for comparing distributions (of mutation locations or scores from a metric) 
 - A weighted chi-squared test for comparing the relative mutation counts in two regions 
-- A likelihood-ratio test for comparing the relative mutation counts in two regions 
 
 The weighted Anderson-Darling test and the weighted chi-squared test are wrappers for [ROOT](https://root.cern/) statistical functions. The Anderson-Darling test is based on code from [Trusina et. al.](https://doi.org/10.1088/1742-6596/1525/1/012109) 
 
@@ -172,9 +171,9 @@ By default, the mutations are weighted using the inverse of the expected mutatio
 
 This method was written first for comparing the distribution of mutation locations (residue numbers). The little testing that has been done was using mutation locations. The functions have been adapted to be able to use any column of the dataframe for the values in the distribution (this is likely to be the 'score' column in most useful cases). This has not been tested at all, beyond checking that the functions run and produce an output. 
 
-# Comparing mutation counts in bins
+## Chi-squared test
 
-The Anderson-Darling test compares an entire distribution of continuous values. There are two other tests available if instead you want to compare mutation counts in bins.   
+The Anderson-Darling test compares an entire distribution of continuous values. A weighted chi-squared test is also available if instead you want to compare mutation counts in bins.   
 
 For example, to compare the proportion of mutations in a particular protein domain in two different datasets.  
 If the mutational spectrum could be ignored, the data would be a simple contingency table, appropriate for the chi-squared or Fisher exact tests (depending on counts in each bin).  
@@ -185,10 +184,7 @@ If the mutational spectrum could be ignored, the data would be a simple continge
 | Experiment 1 |        A |            B |
 | Experiment 2 |        C |            D |
 
-The tests below adjust the counts and the statistical test to account for the mutational spectrum. Following the same principle as the weighted Anderson-Darling test above, the mutation counts are weighted by the inverse of the expected mutation rate. 
-
-
-## Chi-squared test
+The weighted chi-squared test adjusts the counts and the statistical test to account for the mutational spectrum. Following the same principle as the weighted Anderson-Darling test above, the mutation counts are weighted by the inverse of the expected mutation rate. 
 
 The `chi2_test_window` is set up to compare counts inside and outside of a contiguous section of a gene.  
 
