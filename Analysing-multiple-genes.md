@@ -245,3 +245,6 @@ d.volcano_plot_colour_by_gene(
 hide_top_and_right_axes()
 ```
 ![image](https://user-images.githubusercontent.com/22741246/169786642-b24cf5b0-2e79-499b-a24d-cd40d1c4ac53.png)  
+
+***
+[Previous](https://github.com/michaelhall28/darwinian_shift/wiki/Plotting-two-scores) | [Next](https://github.com/michaelhall28/darwinian_shift/wiki/More-running-options)
