@@ -129,3 +129,5 @@ notch3_section = d.run_section(notch3_section_dict)
 
 All of the keys in the section dictionary can be used as keyword arguments for `run_gene` and `run_transcript` and vice versa.   
 
+***
+[Previous](https://github.com/michaelhall28/darwinian_shift/wiki/Analysing-multiple-genes) | [Next](https://github.com/michaelhall28/darwinian_shift/wiki/Lookup-Classes)
