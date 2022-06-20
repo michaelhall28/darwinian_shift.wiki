@@ -131,3 +131,7 @@ plot_scatter_two_scores(bw_section, anm_section,
 hide_top_and_right_axes()
 ```
 ![image](https://user-images.githubusercontent.com/22741246/169465506-14c9ab83-df8e-4368-a0b0-b12010000720.png)  
+
+
+***
+[Previous](https://github.com/michaelhall28/darwinian_shift/wiki/Plotting-results-from-a-single-analysis) | [Next](https://github.com/michaelhall28/darwinian_shift/wiki/Analysing-multiple-genes)
