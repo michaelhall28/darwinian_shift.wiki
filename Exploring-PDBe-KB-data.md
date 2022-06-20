@@ -177,3 +177,7 @@ Tests for true/false values are done using a binomial test and the expected and 
 All cases with scores are tested using the normal approximation of the CDF test (this is much quicker, but may be less widely applicable than the Monte Carlo CDF test - see the [statistics](https://github.com/michaelhall28/darwinian_shift/wiki/Statistics) guide). The difference of the cdf_mean from 0.5 shows how far the results are from the expected value under neutrality. 
 
 Be aware that these are not really independent tests so the multiple-test correction method may not be ideal. For example, all of the top results in this case are measurements of the accessible surface area. 
+
+
+***
+[Previous](https://github.com/michaelhall28/darwinian_shift/wiki/Exploring-UniProt-data) | [Next](https://github.com/michaelhall28/darwinian_shift/wiki/Plotting-UniProt-domains)
