@@ -81,6 +81,7 @@ We start by loading the mutation data into a `DarwinianShift` class. This is als
 
 ```python
 from darwinian_shift import DarwinianShift
+import pandas as pd
 
 d = DarwinianShift(
     # We load the mutation data via pandas
@@ -93,4 +94,82 @@ d = DarwinianShift(
     # (this will not exclude other single nucleotide mutations from the spectrum calculation)
     included_mutation_types='missense'
 )
+```
+Running this code will load the mutations and calculate the mutation spectrum (see [this guide](https://github.com/michaelhall28/darwinian_shift/wiki/Mutational-spectra) for options defining the mutational spectrum).  
+
+Tip!: You can [save the spectrum to a file so you can reload it later](https://github.com/michaelhall28/darwinian_shift/wiki/Mutational-spectra#saving-and-loading-mutational-spectra). This will speed things up if you are going to re-analyse the same data set. 
+
+## Step 2: Define your first lookup
+
+We will start with the FoldX lookup. Testing for selection of destabilising mutations is a good place to start - especially for genes/proteins which may be under selection for loss of function mutations. 
+
+```python
+# Define the FoldX lookup
+from darwinian_shift import FoldXLookup
+fold = FoldXLookup(
+    foldx_results_directory="FoldX_results",  # Point this at the directory of FoldX results we calculated earlier
+
+    # SIFTS is used to align the residues in PDB files with the protein sequence.
+    # We will download the SIFTS files in the current directory
+    sifts_directory='.',
+    download_sifts=True   
+)
+```
+
+## Define the region to test
+
+Here we will just be analysing the ligand-binding region of NOTCH1 (EGF repeats 11 and 12). We can use a dictionary to define this region. To run the FoldX analysis, we also need to define the PDB file and the chain that we will be analysing. 
+
+```python
+notch1_lbr = {
+    'gene': 'NOTCH1',
+    'pdb_id': '2vj3', 
+    'pdb_chain': 'A'
+}
+```
+
+For a more comprehensive guide for this step, see [this guide](https://github.com/michaelhall28/darwinian_shift/wiki/More-running-options#setting-options-for-an-individual-analysis).
+
+## Run the analysis on the region
+
+We can now use the dictionary we just defined above, and the FoldX lookup we created earlier to statistically test the region. This is testing whether the ∆∆G values of the observed mutations are significantly higher or lower then would be expected under neutral selection. 
+
+```python
+s = d.run_section(notch1_lbr, lookup=fold)
+```
+
+For a alternative methods for running analysis of a single gene, transcript or transcript section, see [this guide](https://github.com/michaelhall28/darwinian_shift/wiki/More-running-options#setting-options-for-an-individual-analysis).
+
+## Look at the results
+
+You can see a summary of the results:
+```python
+s.get_results_dictionary()
+```
+> ```
+> {'gene': 'NOTCH1',
+>  'transcript_id': 'ENST00000277541',
+>  'chrom': '9',
+>  'section_id': '2vj3:A',
+>  'num_mutations': 926,
+>  'observed_median': 1.945055,
+>  'observed_mean': 3.5131318255939528,
+>  'expected_median_glob_k3': 0.724244,
+>  'median_shift_glob_k3': 1.2208109999999999,
+>  'expected_mean_glob_k3': 1.7760949600759328,
+>  'mean_shift_glob_k3': 1.73703686551802,
+>  'CDF_MC_glob_k3_num_smaller_or_equal': 10001,
+>  'CDF_MC_glob_k3_num_larger_or_equal': 1,
+>  'CDF_MC_glob_k3_pvalue': 0.00019998000199980003,
+>  'CDF_MC_glob_k3_cdf_mean': 0.647549546421372}
+> ```
+
+The statistical test run by default is called `CDF_MC_glob_k3` (a Monte Carlo test based on the cumulative distribution function scores using a global trinucleotide spectrum). See [this guide](https://github.com/michaelhall28/darwinian_shift/wiki/Statistics) for the options for statistical testing. The results here show that there is a significant difference (p<0.0002) between the expected neutral distribution of ∆∆G values (expected median=0.72) and the observed distribution (observed median=1.95). The observed ∆∆G values are larger than expected, suggesting positive selection of destabilising mutations. 
+
+There are a [variety of plots](https://github.com/michaelhall28/darwinian_shift/wiki/Plotting-results-from-a-single-analysis) available to help visualise the data. For example, the boxplot, violinplot or cdf plot compare the observed distribution of values to the expected distribution:
+
+```python
+s.plot_boxplot(plot_scale='symlog')
+```
+![image](https://user-images.githubusercontent.com/22741246/196043310-090649d3-c7d0-4d33-b5a7-51b670172666.png)
 
