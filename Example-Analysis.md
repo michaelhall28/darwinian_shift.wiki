@@ -1,6 +1,6 @@
-This example will guide you through a typical workflow, including preparation, loading the data, testing for significance of individual categories of mutations, excluding selected mutations to reveal weaker or rarer selected mutation types, and plotting results. More detail on some of these steps, and on many options that are not explored here, can be found on the other [wiki](https://github.com/michaelhall28/darwinian_shift/wiki) pages. 
+This example will guide you through a typical workflow, including preparation, loading the data, testing for significance of individual categories of mutations, excluding selected mutations to reveal weaker or rarer selected mutation types. More detail on some of these steps, and on many options that are not explored here, can be found on the other [wiki](https://github.com/michaelhall28/darwinian_shift/wiki) pages. 
 
-For this example we will look at the ligand-binding region of NOTCH1, looking at selection of destabilising mutations, mutations on the ligand-binding interface, and mutations affecting calcium-binding residues. 
+For this example we will look at the ligand-binding region of NOTCH1, looking at selection of destabilising mutations and mutations on the ligand-binding interface. 
 
 # Preparation
 Before running analysis, you will need to:
@@ -75,7 +75,7 @@ These mutations are just scored based on whether they occur on particular sets o
 
 Having gone through the preparation steps above, we are now ready to analyse our protein. [Jupyter notebooks](https://jupyter.org) can be very useful for this kind of analysis, where we are exploring the patterns in the data.  
 
-## Step 1: Loading the mutation data and calculating the mutational spectrum
+## Loading the mutation data and calculating the mutational spectrum
 
 We start by loading the mutation data into a `DarwinianShift` class. This is also an opportunity to set various parameters defining how to analyse the data. See [this guide](https://github.com/michaelhall28/darwinian_shift/wiki/Mutation-data) for alternative mutation data formats, [this guide](https://github.com/michaelhall28/darwinian_shift/wiki/Reference-data) for alternative methods to specifying reference data, and [this guide](https://github.com/michaelhall28/darwinian_shift/wiki/More-running-options) for a more comprehensive description of the options for the analysis.  
 
@@ -97,11 +97,43 @@ d = DarwinianShift(
 ```
 Running this code will load the mutations and calculate the mutation spectrum (see [this guide](https://github.com/michaelhall28/darwinian_shift/wiki/Mutational-spectra) for options defining the mutational spectrum).  
 
-Tip!: You can [save the spectrum to a file so you can reload it later](https://github.com/michaelhall28/darwinian_shift/wiki/Mutational-spectra#saving-and-loading-mutational-spectra). This will speed things up if you are going to re-analyse the same data set. 
+Tip! You can [save the spectrum to a file so you can reload it later](https://github.com/michaelhall28/darwinian_shift/wiki/Mutational-spectra#saving-and-loading-mutational-spectra). This will speed things up if you are going to re-analyse the same data set. 
 
-## Step 2: Define your first lookup
+## Visualising mutations across the gene or region of interest
 
-We will start with the FoldX lookup. Testing for selection of destabilising mutations is a good place to start - especially for genes/proteins which may be under selection for loss of function mutations. 
+This is not a necessary step, but it can be very helpful to have a quick look where the mutations are in the gene. 
+
+Let's look where the missense mutations are in NOTCH1 
+
+```python
+# First make a Section object, which is used to analyse a gene or region  
+s = d.make_section(gene="NOTCH1")
+
+# We can plot a sliding window of mutation density
+s.plot_sliding_window()
+```
+![image](https://user-images.githubusercontent.com/22741246/197349766-19bc1d55-0179-48b6-9702-67a1c2591384.png)
+
+
+The sliding window plot shows the observed location of mutations (blue) and also the distribution of mutations if they were spread only according to the mutational spectrum (orange).  
+
+The biggest concentration of mutations is in the ligand binding region (we are going to focus particularly on EGF repeats 11 and 12, because there is an available structure for that region).  
+
+Lets zoom in on the the mutations in that region and see which residues they are on:
+
+```python
+s.plot_lollipop(xlim=[412, 488])
+```
+![image](https://user-images.githubusercontent.com/22741246/197350280-72cc6740-3bed-473e-97d2-f1f984f04f16.png)
+
+Have a look [here](https://github.com/michaelhall28/darwinian_shift/wiki/Plotting-results-from-a-single-analysis#plotting-mutation-locations) for some more options for plotting the location of mutations in a region, and there are also functions to make it slightly easier to [plot the density of mutations in each domain of a gene](https://github.com/michaelhall28/darwinian_shift/wiki/Plotting-UniProt-domains).
+  
+
+Now we have looked at our data a bit and decided to focus of EGF11 and EGF12 in the ligand binding region, we will start the process of statistically testing for selection of different mutational effects. 
+
+## Define your first lookup
+
+We will start with the FoldX lookup. Testing for selection of destabilising mutations is often a good place to start - especially for genes/proteins which may be under selection for loss of function mutations. 
 
 ```python
 # Define the FoldX lookup
@@ -128,7 +160,7 @@ notch1_lbr = {
 }
 ```
 
-For a more comprehensive guide for this step, see [this guide](https://github.com/michaelhall28/darwinian_shift/wiki/More-running-options#setting-options-for-an-individual-analysis).
+[This guide](https://github.com/michaelhall28/darwinian_shift/wiki/More-running-options#setting-options-for-an-individual-analysis) describes more options for this step. 
 
 ## Run the analysis on the region
 
@@ -166,10 +198,140 @@ s.get_results_dictionary()
 
 The statistical test run by default is called `CDF_MC_glob_k3` (a Monte Carlo test based on the cumulative distribution function scores using a global trinucleotide spectrum). See [this guide](https://github.com/michaelhall28/darwinian_shift/wiki/Statistics) for the options for statistical testing. The results here show that there is a significant difference (p<0.0002) between the expected neutral distribution of ∆∆G values (expected median=0.72) and the observed distribution (observed median=1.95). The observed ∆∆G values are larger than expected, suggesting positive selection of destabilising mutations. 
 
-There are a [variety of plots](https://github.com/michaelhall28/darwinian_shift/wiki/Plotting-results-from-a-single-analysis) available to help visualise the data. For example, the boxplot, violinplot or cdf plot compare the observed distribution of values to the expected distribution:
+There are a [variety of plots](https://github.com/michaelhall28/darwinian_shift/wiki/Plotting-results-from-a-single-analysis) available to help visualise the data. For example, the boxplot, violinplot or cdf plot compares the observed distribution of values to the expected distribution:
 
 ```python
 s.plot_boxplot(plot_scale='symlog')
 ```
 ![image](https://user-images.githubusercontent.com/22741246/196043310-090649d3-c7d0-4d33-b5a7-51b670172666.png)
 
+## Testing your next mutation category
+
+The above results for FoldX suggest that there is positive selection of missense mutations that destabilise the ligand-binding region of NOTCH1. But there might be other mutational effects that are positively selected, so we keep investigating.  
+
+
+We will test next if missense mutations on the interface with the NOTCH1 ligand are selected for.
+
+We go through the same process as above:
+1. Define the lookup
+2. Define the region to test (which will be the same as before)
+3. Run the statistical test
+
+ 
+Define the lookup:
+```python
+# This lookup determines whether mutations are on the NOTCH1-ligand interface. 
+from darwinian_shift import SequenceDistanceLookup
+interface_lookup = SequenceDistanceLookup(
+    boolean=True,   # Just a boolean on/off interface. 
+    target_key='interface_residues',   # Use this entry in the region dict below to define the target residues
+    position_type='residue',   # Use the residue number (as opposed to cdspos or chromosomal position)
+)
+```
+
+Define the region to test. We add any information needed for the lookup - here the 'interface_residues', and we need to define the start and end residues of the region (for FoldX the analysis was automatically restricted to the residues in the PDB file). 
+```python
+notch1_lbr['start'] = 412
+notch1_lbr['end'] = 488
+notch1_lbr['interface_residues'] = [  # defined in Luca et al 2017
+    413, 415, 418, 420, 421, 422, 423, 424, 425, 
+    435, 436, 444, 447, 448, 450, 451, 452, 454, 
+    466, 467, 468, 469, 470, 471, 475, 477, 478, 
+    479, 480
+] 
+```
+
+Run the statistical test. In this case, the scores are boolean, either 1 or 0, so we can use a binomial test to see if the proportion of mutations on the interface is significantly different than we would expect under the neutral-selection null hypothesis. See [here](https://github.com/michaelhall28/darwinian_shift/wiki/Statistics) for a discussion of the statistical tests available and when they are appropriate to use. 
+```
+# Run the statistical test
+from darwinian_shift import BinomTest
+s = d.run_section(
+    notch1_lbr, 
+    lookup=interface_lookup, 
+    statistics=BinomTest()   # Here we specify the statistical test to use
+)
+
+# And look at the results
+# This is an alternative to s.get_results_dictionary that just returns the p-values of any tests
+print(s.get_pvalues())
+# We can show the expected and observed number of mutations on the interface
+s.plot_binomial(show_legend=False)
+```
+>`{'binom_glob_k3_pvalue': 0.12040433821002662}`
+
+![image](https://user-images.githubusercontent.com/22741246/197347115-a037915f-c74d-489a-87f6-7aa69ca71cb8.png)
+
+Here we see that there are not a significant enrichment of mutations on the interface compared to the rest of the ligand-binding region. However, it is not so simple...
+
+
+## Interpreting the test results
+We must remember that this test is for *relative selection*. A non-significant result should not immediately be interpreted as evidence for neutral selection. 
+
+There is not a significant enrichment of mutations on the interface *compared to the rest of the tested region*, but we know from the FoldX analysis above that the region also contains destabilising mutations that appear to be under strong positive selection. 
+
+To further investigate selection on the interface mutations further, we can exclude the selected mutations from the FoldX analysis, and refine our question to ask:
+
+*Are mutations on the ligand-binding interface under stronger selection than **non-destabilising** mutations in the region?*
+
+## Excluding one subset of mutations to test selection in another subset 
+
+```python
+from darwinian_shift import MutationExclusionLookup
+
+# Define a lookup to test the interface while excluding destabilising mutations. 
+interface_lookup_excl_foldx = MutationExclusionLookup(
+    lookup=interface_lookup,   # Use the interface lookup from earlier for the test
+    exclusion_lookup=fold,   
+    exclusion_threshold=2,  #  Exclude mutations with ∆∆G higher than 2kcal/mol.
+    exclusion_direction=1   # Exclude mutations with a score above the exclusion_threhold from the exclusion_lookup.
+)
+
+# We now run the test again, with this lookup
+s = d.run_section(
+    notch1_lbr, 
+    lookup=interface_lookup_excl_foldx,   # Change the lookup
+    statistics=BinomTest() 
+)
+
+# Look at the new results
+print(s.get_pvalues())
+s.plot_binomial(show_legend=False)
+```
+> `{'binom_glob_k3_pvalue': 3.928060312616175e-09}`
+
+![image](https://user-images.githubusercontent.com/22741246/197348204-7b0e756a-4fe9-41ea-81fe-7af13fea7954.png)
+
+We can see that there is a highly significant enrichment of mutations on the ligand-binding interface *compared to the non-destabilising mutations in the region*. This suggests that mutations on the interface are under positive selection (just not significantly stronger selection than the destabilising mutations). 
+
+Notice that the number of mutations has decreased from the last test. This is because the destabilising mutations have been removed.  
+
+You can test or exclude mutations based on multiple criteria by [combining lookups](https://github.com/michaelhall28/darwinian_shift/wiki/Lookup-Classes#combining-lookups). For example, if we were to continue now and test selection of another mutation category, we could test for selection compared to *non-destabilising and non-interface* mutations in the region. 
+
+# Further reading
+
+This has gone through the basic workflow, but there is more you can do with this package.  
+
+[More plots](https://github.com/michaelhall28/darwinian_shift/wiki/Plotting-results-from-a-single-analysis)
+
+[Even more plots, this time visualising two or more scores](https://github.com/michaelhall28/darwinian_shift/wiki/Plotting-two-scores)
+
+[Running the same analysis over multiple genes or regions](https://github.com/michaelhall28/darwinian_shift/wiki/Analysing-multiple-genes)
+
+[Use different statistical tests](https://github.com/michaelhall28/darwinian_shift/wiki/Statistics)
+
+You don't just have to test ∆∆G and interface mutations, there are [other metrics ready to use](https://github.com/michaelhall28/darwinian_shift/tree/master/darwinian_shift/lookup_classes) and [you can add your own](https://github.com/michaelhall28/darwinian_shift/wiki/Lookup-Classes).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
