@@ -10,6 +10,8 @@
 
 # Guides
 
+[Example Analysis](https://github.com/michaelhall28/darwinian_shift/wiki/Example-Analysis)
+
 [Basic Usage](https://github.com/michaelhall28/darwinian_shift/wiki/Basic-usage)
 
 [Mutation data](https://github.com/michaelhall28/darwinian_shift/wiki/Mutation-data)
