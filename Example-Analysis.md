@@ -1,4 +1,4 @@
-This example will guide you through a typical workflow, including preparation, loading the data, testing for significance of individual categories of mutations, excluding selected mutations to reveal weaker or rarer selected mutation types. More detail on some of these steps, and on many options that are not explored here, can be found on the other [wiki](https://github.com/michaelhall28/darwinian_shift/wiki) pages. 
+This example will guide you through a typical workflow, including preparation, loading and visualising the data, testing for significance of individual categories of mutations, and excluding selected mutations to reveal weaker or rarer selected mutation types. More detail on some of these steps, and on many options that are not explored here, can be found on the other [wiki](https://github.com/michaelhall28/darwinian_shift/wiki) pages. 
 
 For this example we will look at the ligand-binding region of NOTCH1, looking at selection of destabilising mutations and mutations on the ligand-binding interface. 
 
@@ -31,16 +31,16 @@ For this example, we will use data from [an analysis of normal human skin](). To
 
 In python, we can load the mutation data into a dataframe ready to be analysed:
 ```python
+import pandas as pd
 mutation_data = pd.read_excel('248092_3_supp_6645104_q35h43.xlsx', sheet_name='Table S4', skiprows=4)
 ```
 
 ## 4. Lookup classes for scoring the mutations
-The analysis works by assigning scores to each possible mutation in the gene/region analysed, and looking for significant differences between an expected distribution of scores and the observed score. We therefore have to define what these scores should be.
+The analysis works by assigning scores to each possible mutation in the gene/region analysed, and looking for significant differences between an expected distribution of scores under neutral selection and scores actually observed in the data set. We therefore have to define what these scores should be.
 
 For this example, we will be scoring mutations based on:
 - ∆∆G calculated using FoldX
 - whether the mutation is on the ligand-binding interface
-- whether the mutation is on a calcium-binding residue
 
 These scores can be calculated or read using Lookup Classes included in this repository. Other ready-to-use lookup classes are available [here](https://github.com/michaelhall28/darwinian_shift/tree/master/darwinian_shift/lookup_classes), and you can also [write your own](https://github.com/michaelhall28/darwinian_shift/wiki/Lookup-Classes).
 
@@ -67,8 +67,8 @@ To use this Lookup, first run [FoldX](https://foldxsuite.crg.eu) to calculate th
                 ...
 ```
 
-### Ligand-binding and calcium-binding mutations
-These mutations are just scored based on whether they occur on particular sets of residues. To prepare for these lookups, we just need to find the residues that are on the ligand-binding interface (based on [this paper](https://www.science.org/doi/10.1126/science.aaf9739)) and on calcium-binding residues (based on [MetalPDB](https://metalpdb.cerm.unifi.it)). 
+### Ligand-binding interface mutations
+These mutations are just scored based on whether they occur on particular sets of residues. To prepare for these lookups, we just need to find the residues that are on the ligand-binding interface (based on [this paper](https://www.science.org/doi/10.1126/science.aaf9739)). 
 
 
 # Running Analysis 
@@ -95,13 +95,13 @@ d = DarwinianShift(
     included_mutation_types='missense'
 )
 ```
-Running this code will load the mutations and calculate the mutation spectrum (see [this guide](https://github.com/michaelhall28/darwinian_shift/wiki/Mutational-spectra) for options defining the mutational spectrum).  
+Running this code will load the mutations and calculate the mutational spectrum (see [this guide](https://github.com/michaelhall28/darwinian_shift/wiki/Mutational-spectra) for options defining the mutational spectrum). The mutational spectrum is used to calculate the expected distribution of scores under neutral selection - i.e. the null hypothesis of the statistical tests we will run.  
 
 Tip! You can [save the spectrum to a file so you can reload it later](https://github.com/michaelhall28/darwinian_shift/wiki/Mutational-spectra#saving-and-loading-mutational-spectra). This will speed things up if you are going to re-analyse the same data set. 
 
 ## Visualising mutations across the gene or region of interest
 
-This is not a necessary step, but it can be very helpful to have a quick look where the mutations are in the gene. 
+This is not a necessary step, but it can be very helpful to have a quick look where the mutations are occurring. 
 
 Let's look where the missense mutations are in NOTCH1 
 
@@ -150,13 +150,15 @@ fold = FoldXLookup(
 
 ## Define the region to test
 
-Here we will just be analysing the ligand-binding region of NOTCH1 (EGF repeats 11 and 12). We can use a dictionary to define this region. To run the FoldX analysis, we also need to define the PDB file and the chain that we will be analysing. 
+Here we will just be analysing the ligand-binding region of NOTCH1 (EGF repeats 11 and 12). We can use a dictionary to define this region. To run the FoldX analysis, we need to define the PDB file and the chain that we will be analysing. We also specify the start and end residue so that only that part of the structure is included in the analysis. 
 
 ```python
 notch1_lbr = {
     'gene': 'NOTCH1',
     'pdb_id': '2vj3', 
-    'pdb_chain': 'A'
+    'pdb_chain': 'A',
+    'start': 412,
+    'end': 488
 }
 ```
 
@@ -183,27 +185,35 @@ s.get_results_dictionary()
 >  'transcript_id': 'ENST00000277541',
 >  'chrom': '9',
 >  'section_id': '2vj3:A',
->  'num_mutations': 926,
->  'observed_median': 1.945055,
->  'observed_mean': 3.5131318255939528,
->  'expected_median_glob_k3': 0.724244,
->  'median_shift_glob_k3': 1.2208109999999999,
->  'expected_mean_glob_k3': 1.7760949600759328,
->  'mean_shift_glob_k3': 1.73703686551802,
+>  'num_mutations': 905,
+>  'observed_median': 1.96125,
+>  'observed_mean': 3.567908390607735,
+>  'expected_median_glob_k3': 0.72928,
+>  'median_shift_glob_k3': 1.23197,
+>  'expected_mean_glob_k3': 1.6596849584588906,
+>  'mean_shift_glob_k3': 1.9082234321488445,
 >  'CDF_MC_glob_k3_num_smaller_or_equal': 10001,
 >  'CDF_MC_glob_k3_num_larger_or_equal': 1,
 >  'CDF_MC_glob_k3_pvalue': 0.00019998000199980003,
->  'CDF_MC_glob_k3_cdf_mean': 0.647549546421372}
+>  'CDF_MC_glob_k3_cdf_mean': 0.647772821958449}
 > ```
 
-The statistical test run by default is called `CDF_MC_glob_k3` (a Monte Carlo test based on the cumulative distribution function scores using a global trinucleotide spectrum). See [this guide](https://github.com/michaelhall28/darwinian_shift/wiki/Statistics) for the options for statistical testing. The results here show that there is a significant difference (p<0.0002) between the expected neutral distribution of ∆∆G values (expected median=0.72) and the observed distribution (observed median=1.95). The observed ∆∆G values are larger than expected, suggesting positive selection of destabilising mutations. 
+The statistical test run by default is called `CDF_MC_glob_k3` (a Monte Carlo test based on the cumulative distribution function scores using a global trinucleotide spectrum). See [this guide](https://github.com/michaelhall28/darwinian_shift/wiki/Statistics) for the options for statistical testing. The results here show that there is a significant difference (p<0.0002) between the expected neutral distribution of ∆∆G values (expected median=0.73) and the observed distribution (observed median=1.96). The observed ∆∆G values are larger than expected, suggesting positive selection of destabilising mutations. 
 
-There are a [variety of plots](https://github.com/michaelhall28/darwinian_shift/wiki/Plotting-results-from-a-single-analysis) available to help visualise the data. For example, the boxplot, violinplot or cdf plot compares the observed distribution of values to the expected distribution:
+There are a [variety of plots](https://github.com/michaelhall28/darwinian_shift/wiki/Plotting-results-from-a-single-analysis) available to help visualise the data. The scatter plots shows the scores (here ∆∆G) for each mutation, with frequently occuring mutations appearing as larger markers:
+
+```python
+s.plot_scatter(plot_scale='symlog', show_legend=False)
+```
+![image](https://user-images.githubusercontent.com/22741246/197402377-66e4ac78-7d4b-4754-b92e-248a97ee1149.png)
+
+
+The boxplot, violinplot and cdf plot compare the observed distribution of values to the expected distribution:
 
 ```python
 s.plot_boxplot(plot_scale='symlog')
 ```
-![image](https://user-images.githubusercontent.com/22741246/196043310-090649d3-c7d0-4d33-b5a7-51b670172666.png)
+![image](https://user-images.githubusercontent.com/22741246/197402418-bfbabd1a-4fc6-4cf2-883e-ad9ff67f74df.png)
 
 ## Testing your next mutation category
 
@@ -229,10 +239,9 @@ interface_lookup = SequenceDistanceLookup(
 )
 ```
 
-Define the region to test. We add any information needed for the lookup - here the 'interface_residues', and we need to define the start and end residues of the region (for FoldX the analysis was automatically restricted to the residues in the PDB file). 
+Define the region to test. We add any information needed for the lookup - here the 'interface_residues'.
+
 ```python
-notch1_lbr['start'] = 412
-notch1_lbr['end'] = 488
 notch1_lbr['interface_residues'] = [  # defined in Luca et al 2017
     413, 415, 418, 420, 421, 422, 423, 424, 425, 
     435, 436, 444, 447, 448, 450, 451, 452, 454, 
@@ -261,7 +270,7 @@ s.plot_binomial(show_legend=False)
 
 ![image](https://user-images.githubusercontent.com/22741246/197347115-a037915f-c74d-489a-87f6-7aa69ca71cb8.png)
 
-Here we see that there are not a significant enrichment of mutations on the interface compared to the rest of the ligand-binding region. However, it is not so simple...
+Here we see that there is not a significant enrichment of mutations on the interface compared to the rest of the ligand-binding region. However, it is not so simple...
 
 
 ## Interpreting the test results
@@ -269,7 +278,7 @@ We must remember that this test is for *relative selection*. A non-significant r
 
 There is not a significant enrichment of mutations on the interface *compared to the rest of the tested region*, but we know from the FoldX analysis above that the region also contains destabilising mutations that appear to be under strong positive selection. 
 
-To further investigate selection on the interface mutations further, we can exclude the selected mutations from the FoldX analysis, and refine our question to ask:
+To further investigate selection on the interface mutations further, we can exclude the positively selected mutations from the FoldX analysis, and refine our question to ask:
 
 *Are mutations on the ligand-binding interface under stronger selection than **non-destabilising** mutations in the region?*
 
@@ -319,7 +328,7 @@ This has gone through the basic workflow, but there is more you can do with this
 
 [Use different statistical tests](https://github.com/michaelhall28/darwinian_shift/wiki/Statistics)
 
-You don't just have to test ∆∆G and interface mutations, there are [other metrics ready to use](https://github.com/michaelhall28/darwinian_shift/tree/master/darwinian_shift/lookup_classes) and [you can add your own](https://github.com/michaelhall28/darwinian_shift/wiki/Lookup-Classes).
+You don't just have to test destabilising mutations and mutations on a protein interface, there are [other metrics ready to use](https://github.com/michaelhall28/darwinian_shift/tree/master/darwinian_shift/lookup_classes) and [you can add your own](https://github.com/michaelhall28/darwinian_shift/wiki/Lookup-Classes).
 
 
 
