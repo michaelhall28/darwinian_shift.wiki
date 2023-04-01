@@ -1,6 +1,4 @@
-There is a [branch](https://github.com/michaelhall28/darwinian_shift/tree/aa_mutations) of this repository in which you can use amino acid changes as the input, instead of nucleotide mutations. This is still a work in progress. 
-
-Many of the lookup classes will not work, as they assign scores based on the nucleotide change. 
+You can also use amino acid changes as the input, instead of nucleotide mutations. However, many of the lookup classes will not work, as they assign scores based on the nucleotide change. 
 
 
 ## Mutation input
