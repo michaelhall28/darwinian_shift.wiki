@@ -7,7 +7,8 @@ This the default assumption in the driver discovery tools and is the basis for m
 
 There are three options for defining the mutational spectrum:
 - EvenMutationalSpectrum
-  - Simplest option. Every nucleotide substitution has the same mutation rate.  
+  - Simplest option. By default, every nucleotide substitution has the same mutation rate.  
+  - Set `even_aa=True` to give each amino acid substitution the same mutation rate.
 - GlobalKmerSpectrum
   - The mutation rate depends on the nucleotide change and surrounding nucleotides. 
   - The mutation rates are calculated from all mutations in the dataset (or all mutations in the given `gene_list` or `transcript_list` if those are set). 
