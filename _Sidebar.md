@@ -30,6 +30,8 @@
 
 [Mutational spectra](https://github.com/michaelhall28/darwinian_shift/wiki/Mutational-spectra)
 
+[Using amino acid changes as input](https://github.com/michaelhall28/darwinian_shift/wiki/Using-amino-acid-changes-as-input)
+
 [Exploring UniProt data](https://github.com/michaelhall28/darwinian_shift/wiki/Exploring-UniProt-data)
 
 [Exploring PDBe-KB data](https://github.com/michaelhall28/darwinian_shift/wiki/Exploring-PDBe-KB-data)
